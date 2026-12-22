@@ -73,7 +73,7 @@ function renderNews(){
  const list=allNews.filter(n=>(activeCategory==='All'||n.category===activeCategory)&&(`${n.title||''} ${n.summary||''} ${n.source||''}`).toLowerCase().includes(q));
  document.getElementById('newsCount').textContent=allNews.length;
  if(!list.length){grid.innerHTML='<div class="status">No matching news found. Try another category or search.</div>';return;}
- grid.innerHTML=list.slice(0,30).map(n=>`<article class="newsCard"><div class="newsMeta"><span class="category">${esc(n.category||'News')}</span><span>${esc(timeAgo(n.publishedAt))}</span></div><h3>${esc(n.title||'News update')}</h3><p>${esc((n.summary||'Open the original report to read the full update.').slice(0,170))}</p><div class="newsMeta"><span>${esc(n.source||'News source')}</span></div><div style="display:flex;gap:14px;align-items:center;margin-top:auto"><button class="filter" style="color:var(--cyan);border-color:#52d6d055" onclick="openStudy(${allNews.indexOf(n)})">Understand this ↗</button><a href="${esc(n.link||'#')}" target="_blank" rel="noopener noreferrer">Original story ↗</a></div></article>`).join('');
+ grid.innerHTML=list.slice(0,30).map(n=>`<article class="newsCard"><div class="newsMeta"><span class="category">${esc(n.category||'News')}</span><span>${esc(timeAgo(n.publishedAt))}</span></div><h3>${esc(n.title||'News update')}</h3><p>${esc((n.summary||'Open the original report to read the full update.').slice(0,170))}</p><div class="newsMeta"><span>${esc(n.source||'News source')}</span></div><div style="display:flex;gap:14px;align-items:center;margin-top:auto"><button class="filter" style="color:var(--cyan);border-color:#52d6d055" onclick="openStudy(${allNews.indexOf(n)})">Understand this ↗</button><button class="filter" style="color:var(--text)" onclick="openStudy(${allNews.indexOf(n)})">Read on ANJI →</button></div></article>`).join('');
 }
 async function loadNews(){
  grid.innerHTML='<div class="status">Loading the latest headlines…</div>';
@@ -111,7 +111,7 @@ function openStudy(index){
    <p style="color:var(--muted)">${esc(n.summary||'A detailed summary was not provided by the feed. Open the original report for verified information.')}</p>
    <div style="padding:16px;border-radius:14px;background:var(--panel2);margin:18px 0"><b>Why this may matter for exams</b><p style="color:var(--muted);margin:7px 0 0">${esc(examTips[category]||'Exam angle: identify the main people, organisations, places, dates and key facts from the original report.')}</p></div>
    <p style="font-size:12px;color:var(--muted)">Study note: This panel uses the news-feed summary and a general exam tip. It is not an AI-verified explanation. Check the original report before memorising facts.</p>
-   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><a class="cta" style="margin:0" href="${esc(n.link||'#')}" target="_blank" rel="noopener noreferrer">Read original report ↗</a><button class="iconbtn" onclick="saveNews(${index})">☆ Save for revision</button></div>`;
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="iconbtn" onclick="saveNews(${index})">☆ Save for revision</button><button class="iconbtn" onclick="closeStudy()">Back to headlines</button></div>`;
  document.getElementById('studyModal').style.display='block';
 }
 function closeStudy(){document.getElementById('studyModal').style.display='none';}
