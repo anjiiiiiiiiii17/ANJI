@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+  <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -93,7 +93,8 @@ async function loadNews(){
 }
 document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button[data-cat]');if(!b)return;activeCategory=b.dataset.cat;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));renderNews();});
 document.getElementById('searchInput').addEventListener('input',renderNews);
-document.getElementById('refreshBtn').addEventListener('click',e=>{e.preventDefault();function openStudy(index){
+document.getElementById('refreshBtn').addEventListener('click',e=>{e.preventDefault();loadNews();});
+function openStudy(index){
  const n=allNews[index]; if(!n)return;
  const category=n.category||'General News';
  const examTips={
@@ -121,7 +122,6 @@ function saveNews(index){
  alert('Saved for revision on this browser.');
 }
 document.getElementById('studyModal').addEventListener('click',e=>{if(e.target.id==='studyModal')closeStudy();});
-loadNews();});
 document.getElementById('themeBtn').addEventListener('click',()=>{document.body.classList.toggle('light');});
 document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 function checkQuiz(btn,correct){document.getElementById('quizFeedback').textContent=correct?'Correct! ISRO leads India’s space programme.':'Not quite. Try again!';document.getElementById('quizFeedback').style.color=correct?'var(--good)':'#e5a35b';}
