@@ -285,10 +285,22 @@ function renderNews() {
    </div>
    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:auto">
     <button class="filter" style="color:var(--cyan);border-color:#52d6d055" onclick="openStudy(${allNews.indexOf(n)})">Understand this ↗</button>
-    <button class="filter" style="color:var(--text)" onclick="openStudy(${allNews.indexOf(n)})">Read on ANJI →</button>
+    <button class="filter" style="color:var(--text)" onclick="readNews(${allNews.indexOf(n)})">Read on ANJI →</button>
    </div>
   </article>
  `).join('');
+}
+
+// READ ORIGINAL NEWS DIRECTLY — NO GEMINI WAIT
+function readNews(index) {
+ const n = allNews[index];
+ if (!n) return;
+
+ if (n.link) {
+  window.open(n.link, '_blank', 'noopener,noreferrer');
+ } else {
+  alert('Original news link is not available for this headline.');
+ }
 }
 
 // LOAD LIVE NEWS
@@ -330,40 +342,63 @@ async function loadNews() {
  }
 }
 
-// GEMINI AI NEWS STUDY
+// GEMINI AI NEWS STUDY WITH SESSION CACHE
 async function openStudy(index) {
  const n = allNews[index];
  if (!n) return;
 
  const content = document.getElementById('studyContent');
  const modal = document.getElementById('studyModal');
+ const cacheKey = 'anji_study_' + (n.link || n.title || index);
 
  modal.style.display = 'block';
+
+ // Check if this news explanation is already saved in this browser session
+ try {
+  const cached = sessionStorage.getItem(cacheKey);
+  if (cached) {
+   const saved = JSON.parse(cached);
+   if (saved && saved.study) {
+    showStudyResult(n, index, saved.study);
+    return;
+   }
+  }
+ } catch (e) {
+  // Continue with a fresh request if browser storage is unavailable
+ }
 
  content.innerHTML = `
   <h2 style="font-size:23px;margin:20px 0 10px">
    ${esc(n.title || 'News update')}
   </h2>
-  <p style="color:var(--muted)">ANJI AI is preparing your detailed news explanation...</p>
+  <p style="color:var(--muted)">ANJI AI is preparing your detailed news explanation. This can take a little time while the AI service starts.</p>
   <div style="padding:25px;text-align:center;color:var(--cyan)">
    ✨ Connecting to Gemini AI...
   </div>
  `;
 
  try {
-  const response = await fetch(API_BASE + '/api/study', {
-   method:'POST',
-   headers:{
-    'Content-Type':'application/json'
-   },
-   body:JSON.stringify({
-    title:n.title || 'News update',
-    summary:n.summary || '',
-    source:n.source || '',
-    publishedAt:n.publishedAt || '',
-    url:n.link || ''
-   })
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 60000);
+
+  let response;
+
+  try {
+   response = await fetch(API_BASE + '/api/study', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+     title:n.title || 'News update',
+     summary:n.summary || '',
+     source:n.source || '',
+     publishedAt:n.publishedAt || '',
+     url:n.link || ''
+    }),
+    signal:controller.signal
+   });
+  } finally {
+   clearTimeout(timeoutId);
+  }
 
   const data = await response.json();
 
@@ -371,47 +406,65 @@ async function openStudy(index) {
    throw new Error(data.error || 'AI explanation failed.');
   }
 
-  content.innerHTML = `
-   <h2 style="font-size:23px;line-height:1.4;margin:20px 0 10px">
-    ${esc(n.title || 'News update')}
-   </h2>
+  // Save successful explanation for this browser session
+  try {
+   sessionStorage.setItem(cacheKey, JSON.stringify({study:data.study}));
+  } catch (e) {
+   // Explanation still displays if storage is unavailable
+  }
 
-   <div class="newsMeta">
-    <span class="category">${esc(n.category || 'News')}</span>
-    <span>${esc(timeAgo(n.publishedAt))}</span>
-   </div>
-
-   <div style="
-    margin-top:20px;
-    padding:20px;
-    border-radius:16px;
-    background:var(--panel2);
-    border:1px solid var(--line);
-    white-space:pre-wrap;
-    overflow-wrap:anywhere;
-    font-size:14px;
-    line-height:1.8;
-   ">${esc(data.study)}</div>
-
-   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
-    <button class="iconbtn" onclick="saveNews(${index})">
-     ☆ Save for revision
-    </button>
-    <button class="iconbtn" onclick="closeStudy()">
-     Back to headlines
-    </button>
-    ${n.link ? `<a class="iconbtn" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Original news ↗</a>` : ''}
-   </div>
-  `;
+  showStudyResult(n, index, data.study);
 
  } catch (error) {
+  const message = error.name === 'AbortError'
+   ? 'The AI service took too long to respond. Please try again.'
+   : error.message;
+
   content.innerHTML = `
    <h2>Unable to generate explanation</h2>
-   <p style="color:var(--muted)">${esc(error.message)}</p>
+   <p style="color:var(--muted)">${esc(message)}</p>
    <button class="iconbtn" onclick="openStudy(${index})">Try again</button>
    <button class="iconbtn" onclick="closeStudy()">Close</button>
   `;
  }
+}
+
+// DISPLAY AI EXPLANATION
+function showStudyResult(n, index, study) {
+ const content = document.getElementById('studyContent');
+
+ content.innerHTML = `
+  <h2 style="font-size:23px;line-height:1.4;margin:20px 0 10px">
+   ${esc(n.title || 'News update')}
+  </h2>
+
+  <div class="newsMeta">
+   <span class="category">${esc(n.category || 'News')}</span>
+   <span>${esc(timeAgo(n.publishedAt))}</span>
+  </div>
+
+  <div style="
+   margin-top:20px;
+   padding:20px;
+   border-radius:16px;
+   background:var(--panel2);
+   border:1px solid var(--line);
+   white-space:pre-wrap;
+   overflow-wrap:anywhere;
+   font-size:14px;
+   line-height:1.8;
+  ">${esc(study)}</div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+   <button class="iconbtn" onclick="saveNews(${index})">
+    ☆ Save for revision
+   </button>
+   <button class="iconbtn" onclick="closeStudy()">
+    Back to headlines
+   </button>
+   ${n.link ? `<a class="iconbtn" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Original news ↗</a>` : ''}
+  </div>
+ `;
 }
 
 function closeStudy() {
