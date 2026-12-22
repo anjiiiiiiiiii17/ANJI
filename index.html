@@ -107,10 +107,21 @@ function openStudy(index){
  document.getElementById('studyContent').innerHTML=
   `<h2 style="font-size:24px;line-height:1.3;margin:16px 0 8px">${esc(n.title||'News update')}</h2>
    <div class="newsMeta"><span class="category">${esc(category)}</span><span>${esc(timeAgo(n.publishedAt))}</span></div>
-   <h3 style="margin:24px 0 7px">News summary</h3>
-   <p style="color:var(--muted)">${esc(n.summary||'A detailed summary was not provided by the feed. Open the original report for verified information.')}</p>
-   <div style="padding:16px;border-radius:14px;background:var(--panel2);margin:18px 0"><b>Why this may matter for exams</b><p style="color:var(--muted);margin:7px 0 0">${esc(examTips[category]||'Exam angle: identify the main people, organisations, places, dates and key facts from the original report.')}</p></div>
-   <p style="font-size:12px;color:var(--muted)">Study note: This panel uses the news-feed summary and a general exam tip. It is not an AI-verified explanation. Check the original report before memorising facts.</p>
+   <h3 style="margin:24px 0 7px">1. News summary</h3>
+   <p style="color:var(--muted)">${esc(n.summary||'The news feed has not provided a detailed summary for this story.')}</p>
+   <h3 style="margin:22px 0 7px">2. Understand the headline</h3>
+   <p style="color:var(--muted)">Start by identifying the main subject, the action or development being reported, and the people or organisations involved. The feed may provide only a short excerpt, so this section does not assume details that are not present in the report.</p>
+   <h3 style="margin:22px 0 7px">3. Why it may be important</h3>
+   <p style="color:var(--muted)">${esc(examTips[category]||'This may be useful for general awareness. Focus on the confirmed organisations, places, dates and key facts.')}</p>
+   <div style="padding:16px;border-radius:14px;background:var(--panel2);margin:18px 0"><b>4. Exam preparation focus</b><p style="color:var(--muted);margin:7px 0 0">${esc(category==='India'?'Identify the Union ministry or national organisation, the region affected, the objective, and whether the update is a proposal, decision or completed action.':category==='Telangana'?'Identify the state department, district or city, programme name, intended beneficiaries, and whether the update is an announcement, approval or completed action.':category==='Science & Technology'?'Identify the organisation, scientific concept or technology, the problem it addresses, and its stated application. Distinguish a test from a planned mission.':category==='Sports'?'Identify the sport, event, venue, participants and confirmed result. Note whether it concerns a tournament, ranking, record, selection or award.':category==='Government & Schemes'?'Identify the ministry, target beneficiaries, objective, benefits stated in the report, and implementation status. Do not assume eligibility details.':'Identify the people or organisations, location, date, action and confirmed outcome.')}</p></div>
+   <h3 style="margin:22px 0 7px">5. Quick revision notes</h3>
+   <ul style="color:var(--muted);padding-left:20px">
+    <li>Category: ${esc(category)}</li>
+    <li>Remember the main organisation or person named in the report.</li>
+    <li>Note the place and date only if confirmed by the source.</li>
+    <li>Remember the stated purpose or outcome; avoid guessing missing facts.</li>
+   </ul>
+   <p style="font-size:12px;color:var(--muted)">Study note: These expanded study prompts are based on the headline, category and available feed summary. They do not add unverified story facts or replace the full source article. A longer factual explanation needs a fuller article or a trusted source feed.</p>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="iconbtn" onclick="saveNews(${index})">☆ Save for revision</button><button class="iconbtn" onclick="closeStudy()">Back to headlines</button></div>`;
  document.getElementById('studyModal').style.display='block';
 }
