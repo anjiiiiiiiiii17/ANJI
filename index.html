@@ -1,510 +1,446 @@
  
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1020">
+<title>ANJI — Smart Learning Platform</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a2d;--panel2:#18233b;--text:#eef3ff;--muted:#9ba9c4;--line:#ffffff14;--accent:#8b7cff;--cyan:#52d6d0;--good:#65d6a4;--shadow:0 18px 50px #0003}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#342d70 0%,transparent 65%),var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body.light{--bg:#f4f6fc;--panel:#fff;--panel2:#f0f2fb;--text:#182039;--muted:#66718b;--line:#1b285018;--shadow:0 15px 40px #1b285012;background:radial-gradient(900px 500px at 80% -10%,#ddd9ff 0%,transparent 65%),var(--bg)}
+a{color:inherit}
+button,input{font:inherit}
+.wrap{max-width:1220px;margin:auto;padding:0 24px}
+.topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none}
+.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--cyan));display:grid;place-items:center;font-weight:900;color:white;box-shadow:0 8px 25px #7568ef55}
+.brand strong{font-size:20px;letter-spacing:2px}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px;font-weight:700}
+.navlinks{display:flex;gap:25px}
+.navlinks a{text-decoration:none;color:var(--muted);font-size:13px}
+.navlinks a:hover{color:var(--text)}
+.navright{display:flex;align-items:center;gap:10px}
+.iconbtn,.menuBtn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:10px 12px;cursor:pointer}
+.menuBtn{display:none}
+main{padding:34px 0 70px}
+.welcome{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:24px}
+.eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.welcome h1{font-size:clamp(29px,4vw,43px);line-height:1.12;margin:8px 0}
+.welcome p{color:var(--muted);margin:0}
+.date{color:var(--muted);font-size:12px;text-align:right}
+.hero{display:grid;grid-template-columns:1.4fr .8fr;gap:18px}
+.heroMain{padding:30px;border:1px solid #9b8cff44;border-radius:24px;background:linear-gradient(120deg,#272451,#171e3d 65%,#143c50);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.heroMain:after{content:"✦";position:absolute;right:35px;top:18px;font-size:100px;color:#ffffff13}
+.heroMain h2{font-size:clamp(23px,3vw,32px);line-height:1.2;max-width:560px;margin:10px 0}
+.heroMain p{color:#d2d7ef;max-width:560px}
+.tag{display:inline-flex;align-items:center;gap:7px;border:1px solid #ffffff26;background:#ffffff12;border-radius:99px;padding:6px 10px;font-size:11px;color:#e8e7ff}
+.cta{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:11px 16px;border-radius:12px;background:white;color:#211d50;text-decoration:none;font-weight:800;font-size:13px}
+.heroSide{padding:23px;border-radius:24px;border:1px solid var(--line);background:linear-gradient(145deg,var(--panel2),var(--panel));box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:space-between}
+.heroSide .orb{width:78px;height:78px;border-radius:25px;background:linear-gradient(145deg,#8b7cff,#52d6d0);display:grid;place-items:center;font-size:35px;box-shadow:0 12px 35px #786cff55}
+.heroSide h3{margin:18px 0 4px;font-size:18px}
+.heroSide p{margin:0;color:var(--muted);font-size:13px}
+.miniStats{display:flex;gap:18px;margin-top:20px}
+.miniStats b{font-size:21px;display:block}
+.miniStats span{font-size:11px;color:var(--muted)}
+.sectionHead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:34px 0 15px}
+.sectionHead h2{font-size:20px;margin:0}
+.sectionHead p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.mutedLink{color:var(--cyan);text-decoration:none;font-size:12px;font-weight:700}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+.search{flex:1;min-width:210px;position:relative}
+.search input{width:100%;padding:12px 14px 12px 40px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);outline:none}
+.search:before{content:"⌕";position:absolute;left:14px;top:6px;font-size:24px;color:var(--muted)}
+.filters{display:flex;gap:7px;flex-wrap:wrap}
+.filter{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:99px;padding:9px 13px;font-size:12px;cursor:pointer}
+.filter.active{background:#8b7cff22;border-color:#8b7cff88;color:var(--text)}
+.newsGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.newsCard{padding:18px;border:1px solid var(--line);background:var(--panel);border-radius:18px;min-height:205px;display:flex;flex-direction:column;transition:.2s}
+.newsCard:hover{transform:translateY(-3px);border-color:#8b7cff77}
+.newsMeta{display:flex;justify-content:space-between;gap:8px;align-items:center;color:var(--muted);font-size:10px}
+.category{color:var(--cyan);font-weight:800;text-transform:uppercase;letter-spacing:.7px}
+.newsCard h3{font-size:15px;line-height:1.4;margin:13px 0 8px}
+.newsCard p{color:var(--muted);font-size:12px;margin:0 0 15px}
+.status{padding:22px;border:1px dashed var(--line);border-radius:18px;color:var(--muted);text-align:center;grid-column:1/-1}
+.status button{margin-top:10px}
+.lower{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}
+.panel{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:22px}
+.panel h3{margin:0 0 5px;font-size:18px}
+.panel .sub{margin:0 0 16px;color:var(--muted);font-size:12px}
+.topicRow{display:flex;align-items:center;gap:13px;padding:13px 0;border-top:1px solid var(--line)}
+.topicIcon{width:40px;height:40px;border-radius:13px;background:var(--panel2);display:grid;place-items:center;font-size:19px}
+.topicRow b{display:block;font-size:13px}
+.topicRow small{color:var(--muted)}
+.topicRow a{margin-left:auto;color:var(--cyan);font-size:12px;text-decoration:none}
+.quizQ{font-weight:700;font-size:14px;margin:15px 0 10px}
+.option{display:block;width:100%;text-align:left;padding:10px 12px;margin:7px 0;border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--text);cursor:pointer;font-size:12px}
+.option:hover{border-color:var(--accent)}
+.feedback{min-height:20px;font-size:12px;color:var(--good)}
+footer{border-top:1px solid var(--line);padding:24px 0 35px;color:var(--muted);font-size:11px}
+.foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.modalBody{max-width:760px;margin:5vh auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow)}
+.modalText{margin-top:20px;padding:20px;border-radius:16px;background:var(--panel2);border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.8}
+@media(max-width:850px){.hero{grid-template-columns:1fr}.newsGrid{grid-template-columns:repeat(2,1fr)}.navlinks{display:none}.menuBtn{display:block}}
+@media(max-width:600px){.wrap{padding:0 16px}.nav{height:66px}.welcome{display:block}.date{text-align:left;margin-top:12px}.newsGrid,.lower{grid-template-columns:1fr}.heroMain{padding:23px}.heroSide{min-height:210px}.filters{overflow:auto;flex-wrap:nowrap;padding-bottom:4px}.filter{white-space:nowrap}}
+</style>
+</head>
+<body>
+<div class="topbar">
+ <div class="wrap nav">
+  <a class="brand" href="#"><span class="logo">A</span><span><strong>ANJI</strong><small>SMART LEARNING PLATFORM</small></span></a>
+  <nav class="navlinks">
+   <a href="#news">Current Affairs</a><a href="#learn">Learn</a><a href="#practice">Practice</a>
+  </nav>
+  <div class="navright">
+   <button class="iconbtn" id="themeBtn" aria-label="Toggle theme">☼</button>
+   <a class="iconbtn" href="#practice" style="text-decoration:none;font-size:12px">Start learning ↗</a>
+   <button class="menuBtn" id="menuBtn">☰</button>
+  </div>
+ </div>
+</div>
+
+<main class="wrap">
+ <div class="welcome">
+  <div>
+   <div class="eyebrow">LEARN • PRACTICE • GROW</div>
+   <h1>Good learning starts<br><span style="background:linear-gradient(90deg,#9a8cff,#55d8d0);background-clip:text;color:transparent">with one smart step.</span></h1>
+   <p>Your daily space for competitive exam preparation.</p>
+  </div>
+  <div class="date" id="today"></div>
+ </div>
+
+ <section class="hero">
+  <div class="heroMain">
+   <span class="tag">✦ YOUR DAILY LEARNING HUB</span>
+   <h2>Stay informed. Build knowledge. Get exam-ready.</h2>
+   <p>Explore current affairs, understand important topics in simple language, and strengthen your preparation with quick practice.</p>
+   <a class="cta" href="#news">Explore today's news <span>→</span></a>
+  </div>
+  <div class="heroSide">
+   <div>
+    <div class="orb">🎓</div>
+    <h3>Small steps. Strong results.</h3>
+    <p>Learn a little every day with clear explanations and focused practice.</p>
+   </div>
+   <div class="miniStats">
+    <div><b id="newsCount">—</b><span>News loaded</span></div>
+    <div><b>5</b><span>News categories</span></div>
+    <div><b>24/7</b><span>Learn anytime</span></div>
+   </div>
+  </div>
+ </section>
+
+ <section id="news">
+  <div class="sectionHead">
+   <div><h2>Today's Current Affairs</h2><p>Latest headlines from the connected ANJI news feed.</p></div>
+   <a href="#" class="mutedLink" id="refreshBtn">↻ Refresh news</a>
+  </div>
+  <div class="tools">
+   <div class="search"><input id="searchInput" type="search" placeholder="Search headlines, topics or sources..."></div>
+   <div class="filters" id="filters">
+    <button class="filter active" data-cat="All">All</button>
+    <button class="filter" data-cat="India">India</button>
+    <button class="filter" data-cat="Telangana">Telangana</button>
+    <button class="filter" data-cat="Science & Technology">Science & Tech</button>
+    <button class="filter" data-cat="Sports">Sports</button>
+    <button class="filter" data-cat="Government & Schemes">Govt & Schemes</button>
+   </div>
+  </div>
+  <div class="newsGrid" id="newsGrid"><div class="status">Connecting to ANJI Live News…</div></div>
+ </section>
+
+ <div class="lower">
+  <section class="panel" id="learn">
+   <div class="eyebrow">LEARN SMARTER</div><h3>Choose your learning path</h3>
+   <p class="sub">Build a steady routine across important exam areas.</p>
+   <div class="topicRow"><div class="topicIcon">📰</div><div><b>Current Affairs</b><small>Daily news and important updates</small></div><a href="#news">Explore →</a></div>
+   <div class="topicRow"><div class="topicIcon">📘</div><div><b>General Knowledge</b><small>Concepts, facts and revision</small></div><a href="#practice">Practice →</a></div>
+   <div class="topicRow"><div class="topicIcon">🔬</div><div><b>Science & Technology</b><small>Understand new developments</small></div><a href="#news">Explore →</a></div>
+   <div class="topicRow"><div class="topicIcon">🏛️</div><div><b>India & Telangana</b><small>State and national awareness</small></div><a href="#news">Explore →</a></div>
+  </section>
+  <section class="panel" id="practice">
+   <div class="eyebrow">QUICK PRACTICE</div><h3>Daily knowledge check</h3>
+   <p class="sub">A sample question to warm up your learning.</p>
+   <div class="quizQ">Which organisation is responsible for India's space programme?</div>
+   <button class="option" onclick="checkQuiz(this,false)">A. DRDO</button>
+   <button class="option" onclick="checkQuiz(this,true)">B. ISRO</button>
+   <button class="option" onclick="checkQuiz(this,false)">C. BARC</button>
+   <div class="feedback" id="quizFeedback"></div>
+   <p class="sub" style="margin-top:14px">Tip: Read a news story and note one new fact every day.</p>
+  </section>
+ </div>
+</main>
+
+<div id="studyModal" style="display:none;position:fixed;inset:0;z-index:50;background:#050814cc;backdrop-filter:blur(8px);padding:20px;overflow:auto">
+ <div class="modalBody">
+  <div style="display:flex;justify-content:space-between;gap:15px;align-items:center">
+   <span class="eyebrow" id="modalLabel">ANJI NEWS</span>
+   <button class="iconbtn" id="closeModalBtn">✕ Close</button>
+  </div>
+  <div id="studyContent"></div>
+ </div>
+</div>
+
+<footer><div class="wrap foot"><span>© ANJI Smart Learning Platform</span><span>Learn with clarity · Prepare with confidence</span></div></footer>
+
 <script>
-// ANJI BACKEND
+'use strict';
+
 const API_BASE = 'https://anji-news-api-2.onrender.com';
 const API_URL = API_BASE + '/api/news';
 
 let allNews = [];
 let activeCategory = 'All';
-let activeRequest = 0;
+let currentRequest = 0;
 
-const grid = document.getElementById('newsGrid');
-const modal = document.getElementById('studyModal');
-const content = document.getElementById('studyContent');
+const $ = id => document.getElementById(id);
+const grid = $('newsGrid');
 
-const AI_CACHE_KEY = 'anji_ai_study_cache_v1';
-
-// FRONTEND CACHE
-function getCachedStudy(key) {
-  try {
-    const cache = JSON.parse(sessionStorage.getItem(AI_CACHE_KEY) || '{}');
-    return cache[key] || null;
-  } catch (e) {
-    return null;
-  }
-}
-
-function saveCachedStudy(key, study) {
-  try {
-    const cache = JSON.parse(sessionStorage.getItem(AI_CACHE_KEY) || '{}');
-
-    cache[key] = {
-      study,
-      time: Date.now()
-    };
-
-    // Keep only the latest 30 answers.
-    const entries = Object.entries(cache)
-      .sort((a, b) => b[1].time - a[1].time)
-      .slice(0, 30);
-
-    sessionStorage.setItem(
-      AI_CACHE_KEY,
-      JSON.stringify(Object.fromEntries(entries))
-    );
-  } catch (e) {
-    console.warn('ANJI cache could not be saved.');
-  }
-}
-
-function studyKey(n) {
-  return [n.link || '', n.title || '', n.summary || ''].join('|');
-}
-
-// SAFE HTML TEXT
-function esc(s = '') {
-  return String(s).replace(/[&<>"']/g, c => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  }[c]));
-}
-
-// ALLOW ONLY HTTP/HTTPS SOURCE LINKS
-function safeUrl(value) {
-  try {
-    const url = new URL(value);
-    if (url.protocol === 'http:' || url.protocol === 'https:') {
-      return url.href;
-    }
-  } catch (e) {}
-  return '';
+function esc(s='') {
+ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
 function timeAgo(value) {
-  if (!value) return 'Recent';
-
-  const d = new Date(value);
-  if (isNaN(d)) return 'Recent';
-
-  return d.toLocaleString('en-IN', {
-    dateStyle: 'medium',
-    timeStyle: 'short'
-  });
+ if (!value) return 'Recent';
+ const d = new Date(value);
+ if (isNaN(d)) return 'Recent';
+ return d.toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
 }
 
-// DISPLAY NEWS
+function cacheKey(n) {
+ return 'anji_ai_' + (n.link || n.title || '').trim().toLowerCase();
+}
+
+function getCachedStudy(n) {
+ try {
+  const item = JSON.parse(localStorage.getItem(cacheKey(n)) || 'null');
+  if (item && item.study && Date.now() - item.time < 7*24*60*60*1000) return item.study;
+ } catch(e) {}
+ return null;
+}
+
+function setCachedStudy(n, study) {
+ try {
+  localStorage.setItem(cacheKey(n),JSON.stringify({study,time:Date.now()}));
+ } catch(e) {}
+}
+
 function renderNews() {
-  const q = document.getElementById('searchInput')
-    .value.trim().toLowerCase();
+ const search = $('searchInput');
+ const q = search ? search.value.trim().toLowerCase() : '';
 
-  const list = allNews.filter(n =>
-    (activeCategory === 'All' || n.category === activeCategory) &&
-    (`${n.title || ''} ${n.summary || ''} ${n.source || ''}`)
-      .toLowerCase().includes(q)
-  );
+ const list = allNews.filter(n =>
+  (activeCategory === 'All' || n.category === activeCategory) &&
+  (`${n.title||''} ${n.summary||''} ${n.source||''}`).toLowerCase().includes(q)
+ );
 
-  document.getElementById('newsCount').textContent = allNews.length;
+ $('newsCount').textContent = allNews.length;
 
-  if (!list.length) {
-    grid.innerHTML =
-      '<div class="status">No matching news found. Try another category or search.</div>';
-    return;
-  }
+ if (!list.length) {
+  grid.innerHTML = '<div class="status">No matching news found. Try another category or search.</div>';
+  return;
+ }
 
-  grid.innerHTML = list.slice(0, 30).map(n => {
-    const index = allNews.indexOf(n);
-
-    return `
-      <article class="newsCard">
-        <div class="newsMeta">
-          <span class="category">${esc(n.category || 'News')}</span>
-          <span>${esc(timeAgo(n.publishedAt))}</span>
-        </div>
-
-        <h3>${esc(n.title || 'News update')}</h3>
-
-        <p>${esc(
-          (n.summary || 'Open this story to see the available news details.')
-            .slice(0, 170)
-        )}</p>
-
-        <div class="newsMeta">
-          <span>${esc(n.source || 'News source')}</span>
-        </div>
-
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:auto">
-          <button class="filter"
-            style="color:var(--cyan);border-color:#52d6d055"
-            onclick="openStudy(${index})">
-            Understand this ↗
-          </button>
-
-          <button class="filter"
-            style="color:var(--text)"
-            onclick="readNews(${index})">
-            Read on ANJI →
-          </button>
-        </div>
-      </article>
-    `;
-  }).join('');
+ grid.innerHTML = list.slice(0,30).map(n => {
+  const index = allNews.indexOf(n);
+  return `
+  <article class="newsCard">
+   <div class="newsMeta"><span class="category">${esc(n.category||'News')}</span><span>${esc(timeAgo(n.publishedAt))}</span></div>
+   <h3>${esc(n.title||'News update')}</h3>
+   <p>${esc((n.summary||'News summary not available.').slice(0,170))}</p>
+   <div class="newsMeta"><span>${esc(n.source||'News source')}</span></div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:auto">
+    <button class="filter" style="color:var(--cyan);border-color:#52d6d055" onclick="openStudy(${index})">Understand this ↗</button>
+    <button class="filter" style="color:var(--text)" onclick="readNews(${index})">Read on ANJI →</button>
+   </div>
+  </article>`;
+ }).join('');
 }
 
-// LOAD LIVE NEWS
 async function loadNews() {
-  grid.innerHTML =
-    '<div class="status">Loading the latest headlines…</div>';
+ if (!grid) return;
+ grid.innerHTML = '<div class="status">Loading the latest headlines…</div>';
+ const btn = $('refreshBtn');
+ if (btn) btn.textContent = '↻ Updating…';
 
-  const btn = document.getElementById('refreshBtn');
-  btn.textContent = '↻ Updating…';
+ try {
+  const response = await fetch(API_URL);
+  if (!response.ok) throw new Error('News service returned ' + response.status);
+  const data = await response.json();
+  allNews = Array.isArray(data.news) ? data.news : [];
+  renderNews();
 
-  try {
-    const response = await fetch(API_URL);
-
-    if (!response.ok) {
-      throw new Error('News service returned ' + response.status);
-    }
-
-    const data = await response.json();
-
-    allNews = Array.isArray(data.news) ? data.news : [];
-
-    renderNews();
-
-    const stamp = data.updatedAt
-      ? new Date(data.updatedAt).toLocaleString('en-IN')
-      : 'just now';
-
-    document.querySelector('#news .sectionHead p').textContent =
-      `${allNews.length} headlines · Feed updated ${stamp}.`;
-
-  } catch (error) {
-    grid.innerHTML = `
-      <div class="status">
-        News feed is temporarily unavailable.
-        <br>
-        <button class="iconbtn" onclick="loadNews()">Try again</button>
-      </div>
-    `;
-
-    document.getElementById('newsCount').textContent = '—';
-
-  } finally {
-    btn.textContent = '↻ Refresh news';
-  }
+  const stamp = data.updatedAt ? new Date(data.updatedAt).toLocaleString('en-IN') : 'just now';
+  const description = document.querySelector('#news .sectionHead p');
+  if (description) description.textContent = `${allNews.length} headlines · Feed updated ${stamp}.`;
+ } catch(error) {
+  grid.innerHTML = `<div class="status">News feed is temporarily unavailable.<br><button class="iconbtn" onclick="loadNews()">Try again</button></div>`;
+  $('newsCount').textContent = '—';
+ } finally {
+  if (btn) btn.textContent = '↻ Refresh news';
+ }
 }
 
-// OPEN ANJI READING VIEW — NO GEMINI REQUEST
+function showModal(label, html) {
+ $('modalLabel').textContent = label;
+ $('studyContent').innerHTML = html;
+ $('studyModal').style.display = 'block';
+}
+
 function readNews(index) {
-  const n = allNews[index];
-  if (!n) return;
+ const n = allNews[index];
+ if (!n) return;
 
-  activeRequest++;
-
-  const sourceUrl = safeUrl(n.link);
-
-  modal.style.display = 'block';
-
-  content.innerHTML = `
-    <div style="margin-top:22px">
-      <div class="eyebrow">ANJI NEWS READER</div>
-
-      <h2 style="font-size:24px;line-height:1.4;margin:12px 0">
-        ${esc(n.title || 'News update')}
-      </h2>
-
-      <div class="newsMeta">
-        <span class="category">${esc(n.category || 'News')}</span>
-        <span>${esc(timeAgo(n.publishedAt))}</span>
-      </div>
-
-      <p style="color:var(--muted);font-size:13px;margin-top:12px">
-        Source: ${esc(n.source || 'News source')}
-      </p>
-
-      <div style="
-        margin-top:20px;
-        padding:20px;
-        border-radius:16px;
-        background:var(--panel2);
-        border:1px solid var(--line);
-      ">
-        <h3 style="margin:0 0 12px">News summary</h3>
-
-        <div style="font-size:14px;line-height:1.9;overflow-wrap:anywhere">
-          ${esc(n.summary || 'No summary is available in this news feed.')}
-        </div>
-      </div>
-
-      <p style="font-size:11px;color:var(--muted);margin-top:12px">
-        This is the news content supplied by the RSS feed, not necessarily
-        the complete publisher article.
-      </p>
-
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
-        <button class="iconbtn" onclick="openStudy(${index})">
-          ✨ Understand with AI
-        </button>
-
-        <button class="iconbtn" onclick="saveNews(${index})">
-          ☆ Save for revision
-        </button>
-
-        ${sourceUrl ? `
-          <a class="iconbtn"
-             href="${esc(sourceUrl)}"
-             target="_blank"
-             rel="noopener noreferrer"
-             style="text-decoration:none">
-            Original source ↗
-          </a>
-        ` : ''}
-
-        <button class="iconbtn" onclick="closeStudy()">
-          Close
-        </button>
-      </div>
-    </div>
-  `;
+ showModal('READ ON ANJI',`
+  <h2 style="font-size:24px;line-height:1.4;margin:20px 0 10px">${esc(n.title||'News update')}</h2>
+  <div class="newsMeta"><span class="category">${esc(n.category||'News')}</span><span>${esc(timeAgo(n.publishedAt))}</span></div>
+  <p style="color:var(--muted);font-size:12px;margin-top:12px">Source: ${esc(n.source||'News source')}</p>
+  <h3 style="margin-top:25px">News summary</h3>
+  <div class="modalText">${esc(n.summary||'A summary is not available for this news item.')}</div>
+  <p style="color:var(--muted);font-size:12px;margin-top:15px">This is the news content supplied by the RSS feed. It may not include the publisher's complete article.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+   <button class="iconbtn" onclick="openStudy(${index})">✨ Understand with AI</button>
+   <button class="iconbtn" onclick="saveNews(${index})">☆ Save for revision</button>
+   ${n.link ? `<a class="iconbtn" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Original source ↗</a>` : ''}
+  </div>
+ `);
 }
 
-// GEMINI AI EXPLANATION
 async function openStudy(index) {
-  const n = allNews[index];
-  if (!n) return;
+ const n = allNews[index];
+ if (!n) return;
 
-  const requestId = ++activeRequest;
-  const key = studyKey(n);
-  const cached = getCachedStudy(key);
+ const requestId = ++currentRequest;
+ const cached = getCachedStudy(n);
 
-  modal.style.display = 'block';
+ if (cached) {
+  showStudyResult(index,n,cached,'Saved AI explanation');
+  return;
+ }
 
-  // Cached answer: show immediately.
-  if (cached && cached.study) {
-    displayStudy(n, index, cached.study, true);
-    return;
-  }
+ showModal('ANJI AI NEWS STUDY',`
+  <h2 style="font-size:23px;line-height:1.4;margin:20px 0 10px">${esc(n.title||'News update')}</h2>
+  <p style="color:var(--muted)">Preparing your student-friendly explanation...</p>
+  <div style="padding:25px;text-align:center;color:var(--cyan)">✨ Connecting to Gemini AI...</div>
+ `);
 
-  content.innerHTML = `
-    <div style="margin-top:22px">
-      <div class="eyebrow">ANJI NEWS STUDY</div>
+ try {
+  const response = await fetch(API_BASE+'/api/study',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({
+    title:n.title||'News update',
+    summary:n.summary||'',
+    source:n.source||'',
+    publishedAt:n.publishedAt||'',
+    url:n.link||''
+   })
+  });
 
-      <h2 style="font-size:23px;line-height:1.4">
-        ${esc(n.title || 'News update')}
-      </h2>
+  const data = await response.json();
+  if (!response.ok || !data.success) throw new Error(data.error||'AI explanation failed.');
+  if (requestId !== currentRequest) return;
 
-      <div style="
-        padding:25px;
-        margin-top:20px;
-        text-align:center;
-        color:var(--cyan);
-        background:var(--panel2);
-        border-radius:16px;
-      ">
-        <div style="font-size:30px">✨</div>
-        <b>ANJI AI is preparing your explanation...</b>
-        <p style="font-size:12px;color:var(--muted)">
-          First-time Gemini generation may take a little time.
-        </p>
-      </div>
-    </div>
-  `;
+  setCachedStudy(n,data.study);
+  showStudyResult(index,n,data.study,'New Gemini explanation');
 
-  try {
-    const response = await fetch(API_BASE + '/api/study', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        title: n.title || 'News update',
-        summary: n.summary || '',
-        source: n.source || '',
-        publishedAt: n.publishedAt || '',
-        url: n.link || ''
-      })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok || !data.success) {
-      throw new Error(data.error || 'AI explanation failed.');
-    }
-
-    if (requestId !== activeRequest) return;
-
-    saveCachedStudy(key, data.study);
-
-    displayStudy(n, index, data.study, Boolean(data.cached));
-
-  } catch (error) {
-    if (requestId !== activeRequest) return;
-
-    content.innerHTML = `
-      <div style="margin-top:22px">
-        <h2>Unable to generate explanation</h2>
-
-        <p style="color:var(--muted)">
-          ${esc(error.message)}
-        </p>
-
-        <button class="iconbtn" onclick="openStudy(${index})">
-          Try again
-        </button>
-
-        <button class="iconbtn" onclick="closeStudy()">
-          Close
-        </button>
-      </div>
-    `;
-  }
+ } catch(error) {
+  if (requestId !== currentRequest) return;
+  showModal('ANJI AI NEWS STUDY',`
+   <h2>Unable to generate explanation</h2>
+   <p style="color:var(--muted)">${esc(error.message)}</p>
+   <button class="iconbtn" onclick="openStudy(${index})">Try again</button>
+   <button class="iconbtn" onclick="closeStudy()">Close</button>
+  `);
+ }
 }
 
-// DISPLAY GEMINI ANSWER
-function displayStudy(n, index, study, cached) {
-  const sourceUrl = safeUrl(n.link);
-
-  content.innerHTML = `
-    <div style="margin-top:22px">
-      <div class="eyebrow">ANJI NEWS STUDY</div>
-
-      <h2 style="font-size:23px;line-height:1.4;margin:12px 0">
-        ${esc(n.title || 'News update')}
-      </h2>
-
-      <div class="newsMeta">
-        <span class="category">${esc(n.category || 'News')}</span>
-        <span>${esc(timeAgo(n.publishedAt))}</span>
-      </div>
-
-      <p style="font-size:11px;color:var(--good);margin-top:12px">
-        ${cached ? '✓ Loaded from saved AI answer' : '✓ Gemini explanation ready'}
-      </p>
-
-      <div style="
-        margin-top:15px;
-        padding:20px;
-        border-radius:16px;
-        background:var(--panel2);
-        border:1px solid var(--line);
-        white-space:pre-wrap;
-        overflow-wrap:anywhere;
-        font-size:14px;
-        line-height:1.8;
-      ">${esc(study)}</div>
-
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
-        <button class="iconbtn" onclick="readNews(${index})">
-          ← Read news
-        </button>
-
-        <button class="iconbtn" onclick="saveNews(${index})">
-          ☆ Save for revision
-        </button>
-
-        ${sourceUrl ? `
-          <a class="iconbtn"
-             href="${esc(sourceUrl)}"
-             target="_blank"
-             rel="noopener noreferrer"
-             style="text-decoration:none">
-            Original source ↗
-          </a>
-        ` : ''}
-
-        <button class="iconbtn" onclick="closeStudy()">
-          Close
-        </button>
-      </div>
-    </div>
-  `;
+function showStudyResult(index,n,study,label) {
+ showModal('ANJI AI NEWS STUDY',`
+  <h2 style="font-size:23px;line-height:1.4;margin:20px 0 10px">${esc(n.title||'News update')}</h2>
+  <div class="newsMeta"><span class="category">${esc(n.category||'News')}</span><span>${esc(timeAgo(n.publishedAt))}</span></div>
+  <p style="color:var(--muted);font-size:11px;margin-top:12px">${esc(label)}</p>
+  <div class="modalText">${esc(study)}</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+   <button class="iconbtn" onclick="saveNews(${index})">☆ Save for revision</button>
+   <button class="iconbtn" onclick="readNews(${index})">Read news</button>
+   <button class="iconbtn" onclick="closeStudy()">Back to headlines</button>
+  </div>
+ `);
 }
 
-// CLOSE MODAL
 function closeStudy() {
-  activeRequest++;
-  modal.style.display = 'none';
+ $('studyModal').style.display = 'none';
+ currentRequest++;
 }
 
-// SAVE NEWS FOR REVISION
 function saveNews(index) {
-  const n = allNews[index];
-  if (!n) return;
-
-  let saved = [];
-
-  try {
-    saved = JSON.parse(
-      localStorage.getItem('anji_saved_news') || '[]'
-    );
-  } catch (e) {}
-
-  if (!saved.some(x => x.link === n.link)) {
-    saved.push({
-      title: n.title,
-      link: n.link,
-      category: n.category,
-      publishedAt: n.publishedAt
-    });
-
-    localStorage.setItem(
-      'anji_saved_news',
-      JSON.stringify(saved)
-    );
-  }
-
-  alert('Saved for revision on this browser.');
+ const n = allNews[index];
+ if (!n) return;
+ let saved = [];
+ try { saved = JSON.parse(localStorage.getItem('anji_saved_news')||'[]'); } catch(e) {}
+ if (!saved.some(x=>x.link===n.link)) {
+  saved.push({title:n.title,link:n.link,category:n.category,publishedAt:n.publishedAt});
+  try { localStorage.setItem('anji_saved_news',JSON.stringify(saved)); } catch(e) {}
+ }
+ alert('Saved for revision on this browser.');
 }
 
-// CATEGORY FILTERS
-document.getElementById('filters').addEventListener('click', e => {
+function checkQuiz(btn,correct) {
+ const feedback = $('quizFeedback');
+ if (!feedback) return;
+ feedback.textContent = correct ? 'Correct! ISRO leads India’s space programme.' : 'Not quite. Try again!';
+ feedback.style.color = correct ? 'var(--good)' : '#e5a35b';
+}
+
+const filters = $('filters');
+if (filters) {
+ filters.addEventListener('click',e=>{
   const button = e.target.closest('button[data-cat]');
   if (!button) return;
-
   activeCategory = button.dataset.cat;
-
-  document.querySelectorAll('#filters .filter').forEach(item => {
-    item.classList.toggle('active', item === button);
-  });
-
+  filters.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===button));
   renderNews();
-});
-
-// SEARCH
-document.getElementById('searchInput')
-  .addEventListener('input', renderNews);
-
-// REFRESH NEWS
-document.getElementById('refreshBtn').addEventListener('click', e => {
-  e.preventDefault();
-  loadNews();
-});
-
-// CLOSE MODAL WHEN CLICKING OUTSIDE
-modal.addEventListener('click', e => {
-  if (e.target.id === 'studyModal') {
-    closeStudy();
-  }
-});
-
-// THEME TOGGLE
-document.getElementById('themeBtn').addEventListener('click', () => {
-  document.body.classList.toggle('light');
-});
-
-// DATE
-document.getElementById('today').textContent =
-  new Date().toLocaleDateString('en-IN', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric'
-  });
-
-// QUIZ
-function checkQuiz(btn, correct) {
-  document.getElementById('quizFeedback').textContent =
-    correct
-      ? 'Correct! ISRO leads India’s space programme.'
-      : 'Not quite. Try again!';
-
-  document.getElementById('quizFeedback').style.color =
-    correct ? 'var(--good)' : '#e5a35b';
+ });
 }
 
-// START
+const searchInput = $('searchInput');
+if (searchInput) searchInput.addEventListener('input',renderNews);
+
+const refreshBtn = $('refreshBtn');
+if (refreshBtn) refreshBtn.addEventListener('click',e=>{
+ e.preventDefault();
+ loadNews();
+});
+
+const modal = $('studyModal');
+if (modal) modal.addEventListener('click',e=>{
+ if (e.target.id==='studyModal') closeStudy();
+});
+
+const closeBtn = $('closeModalBtn');
+if (closeBtn) closeBtn.addEventListener('click',closeStudy);
+
+const themeBtn = $('themeBtn');
+if (themeBtn) themeBtn.addEventListener('click',()=>document.body.classList.toggle('light'));
+
+const menuBtn = $('menuBtn');
+if (menuBtn) menuBtn.addEventListener('click',()=>{
+ const nav = document.querySelector('.navlinks');
+ if (nav) nav.style.display = nav.style.display==='flex' ? 'none' : 'flex';
+});
+
+if ($('today')) {
+ $('today').textContent = new Date().toLocaleDateString('en-IN',{
+  weekday:'long',day:'numeric',month:'long',year:'numeric'
+ });
+}
+
 loadNews();
 </script>
+</body>
+</html>
