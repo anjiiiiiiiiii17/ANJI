@@ -5,29 +5,99 @@ const Parser = require("rss-parser");
 const { GoogleGenAI } = require("@google/genai");
 
 const app = express();
-const parser = new Parser();
+const PORT = process.env.PORT || 10000;
 
 app.use(cors());
-app.use(express.json({ limit: "12mb" }));
+app.use(express.json({ limit: "8mb" }));
 
-const PORT = process.env.PORT || 10000;
+const parser = new Parser({
+  timeout: 15000,
+  headers: { "User-Agent": "ANJI Smart Learning Platform/1.0" }
+});
+
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 
 const ai = GEMINI_API_KEY
   ? new GoogleGenAI({ apiKey: GEMINI_API_KEY })
   : null;
 
-const NEWS_CACHE_MS = 5 * 60 * 1000;
-const STUDY_CACHE_MS = 24 * 60 * 60 * 1000;
-const studyCache = new Map();
+const cache = new Map();
 
-let newsCache = { time: 0, data: [] };
+function cleanText(value = "") {
+  return String(value)
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function getCache(key, minutes) {
+  const item = cache.get(key);
+  if (!item) return null;
+
+  if (Date.now() - item.time > minutes * 60 * 1000) {
+    cache.delete(key);
+    return null;
+  }
+
+  return item.value;
+}
+
+function setCache(key, value) {
+  cache.set(key, { value, time: Date.now() });
+}
+
+async function askGemini(prompt) {
+  if (!ai) {
+    throw new Error("Gemini API key is missing. Add GEMINI_API_KEY in Render Environment.");
+  }
+
+  const response = await ai.models.generateContent({
+    model: MODEL,
+    contents: prompt
+  });
+
+  return response.text || "Sorry, ANJI could not generate an answer.";
+}
+
+async function askGeminiWithImage(prompt, mimeType, imageBase64) {
+  if (!ai) {
+    throw new Error("Gemini API key is missing. Check Render Environment.");
+  }
+
+  const response = await ai.models.generateContent({
+    model: MODEL,
+    contents: [
+      {
+        role: "user",
+        parts: [
+          { text: prompt },
+          {
+            inlineData: {
+              mimeType,
+              data: imageBase64
+            }
+          }
+        ]
+      }
+    ]
+  });
+
+  return response.text || "Sorry, I could not read this image.";
+}
+
+// --------------------------------------------------
+// NEWS SOURCES
+// --------------------------------------------------
 
 const FEEDS = [
   {
     category: "India",
-    url: "https://news.google.com/rss/search?q=India+latest+news&hl=en-IN&gl=IN&ceid=IN:en"
+    url: "https://news.google.com/rss/search?q=India+government+national+news&hl=en-IN&gl=IN&ceid=IN:en"
   },
   {
     category: "Telangana",
@@ -39,447 +109,490 @@ const FEEDS = [
   },
   {
     category: "Sports",
-    url: "https://news.google.com/rss/search?q=India+sports+latest&hl=en-IN&gl=IN&ceid=IN:en"
+    url: "https://news.google.com/rss/search?q=India+sports+cricket+Olympics&hl=en-IN&gl=IN&ceid=IN:en"
   },
   {
     category: "Government & Schemes",
-    url: "https://news.google.com/rss/search?q=India+government+schemes+policies&hl=en-IN&gl=IN&ceid=IN:en"
+    url: "https://news.google.com/rss/search?q=India+government+schemes+policies+ministries&hl=en-IN&gl=IN&ceid=IN:en"
   }
 ];
 
-function cleanText(value = "") {
-  return String(value)
-    .replace(/<[^>]*>/g, "")
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .trim();
-}
-
-function requireAI(res) {
-  if (!ai) {
-    res.status(503).json({
-      success: false,
-      message: "Gemini API key is not configured on the server."
-    });
-    return false;
-  }
-  return true;
-}
-
-async function generateText(prompt, maxOutputTokens = 5000) {
-  const response = await ai.models.generateContent({
-    model: GEMINI_MODEL,
-    contents: prompt,
-    config: {
-      temperature: 0.3,
-      maxOutputTokens
-    }
-  });
-
-  const text = response.text;
-  if (!text || !text.trim()) {
-    throw new Error("AI returned an empty response.");
-  }
-  return text;
-}
-
 async function getNews() {
-  if (
-    newsCache.data.length &&
-    Date.now() - newsCache.time < NEWS_CACHE_MS
-  ) {
-    return newsCache.data;
-  }
+  const cached = getCache("anji-news-v2", 5);
+  if (cached) return cached;
 
   const results = await Promise.allSettled(
     FEEDS.map(async (feed) => {
-      const parsed = await parser.parseURL(feed.url);
+      const data = await parser.parseURL(feed.url);
 
-      return (parsed.items || []).map((item) => ({
-        title: cleanText(item.title || ""),
-        description: cleanText(
-          item.contentSnippet || item.content || ""
-        ),
-        summary: cleanText(
-          item.contentSnippet || item.content || ""
-        ),
-        link: item.link || "",
-        publishedAt: item.isoDate || item.pubDate || "",
-        category: feed.category,
-        source: parsed.title || "News"
-      }));
+      return (data.items || []).slice(0, 15).map((item) => {
+        const description = cleanText(
+          item.contentSnippet || item.content || item.summary || ""
+        );
+
+        return {
+          title: cleanText(item.title || "News update"),
+          description,
+          summary: description,
+          link: item.link || "",
+          url: item.link || "",
+          publishedAt: item.isoDate || item.pubDate || "",
+          category: feed.category,
+          source: data.title || "Google News"
+        };
+      });
     })
   );
 
-  const articles = results
-    .filter((r) => r.status === "fulfilled")
-    .flatMap((r) => r.value)
-    .filter((item) => item.title && item.link);
+  const news = results
+    .filter((result) => result.status === "fulfilled")
+    .flatMap((result) => result.value)
+    .sort((a, b) => {
+      return new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0);
+    });
 
-  const unique = [];
+  const uniqueNews = [];
   const seen = new Set();
 
-  for (const item of articles) {
+  for (const item of news) {
     const key = item.title.toLowerCase();
     if (!seen.has(key)) {
       seen.add(key);
-      unique.push(item);
+      uniqueNews.push(item);
     }
   }
 
-  unique.sort((a, b) =>
-    new Date(b.publishedAt || 0) -
-    new Date(a.publishedAt || 0)
-  );
-
-  newsCache = { time: Date.now(), data: unique };
-  return unique;
+  setCache("anji-news-v2", uniqueNews);
+  return uniqueNews;
 }
 
+// --------------------------------------------------
+// HEALTH CHECK
+// --------------------------------------------------
+
 app.get("/", (req, res) => {
-  res.send("ANJI Smart Learning Platform API is running.");
+  res.json({
+    service: "ANJI Smart Learning Platform API",
+    status: "running"
+  });
 });
 
 app.get("/health", (req, res) => {
   res.json({
     service: "ANJI News API",
     status: "running",
+    geminiConfigured: Boolean(GEMINI_API_KEY),
     endpoints: [
       "/api/news",
       "/api/study",
       "/api/teacher",
-      "/api/mock-test",
       "/api/solve-image",
-      "/health"
+      "/api/mock-test"
     ]
   });
 });
 
+// --------------------------------------------------
+// NEWS API
+// --------------------------------------------------
+
 app.get("/api/news", async (req, res) => {
   try {
     const news = await getNews();
+
     res.json({
       success: true,
       count: news.length,
-      updatedAt: new Date().toISOString(),
       news
     });
   } catch (error) {
-    console.error("News error:", error);
+    console.error("News error:", error.message);
+
     res.status(500).json({
       success: false,
-      message: "Unable to load news. Please try again."
+      error: "Unable to load news right now. Please try again."
     });
   }
 });
 
-/* CURRENT AFFAIRS STUDY */
+// --------------------------------------------------
+// NEWS STUDY + TELUGU EXPLANATION + 5 MCQs
+// --------------------------------------------------
+
 app.post("/api/study", async (req, res) => {
   try {
-    if (!requireAI(res)) return;
+    const {
+      title = "",
+      description = "",
+      summary = "",
+      category = "Current Affairs",
+      publishedAt = "",
+      source = ""
+    } = req.body || {};
 
-    const body = req.body || {};
-    const title = typeof body.title === "string"
-      ? body.title.slice(0, 500) : "";
+    const newsText = cleanText(description || summary);
 
-    const description = typeof body.description === "string"
-      ? body.description.slice(0, 5000)
-      : typeof body.summary === "string"
-        ? body.summary.slice(0, 5000) : "";
-
-    const category = typeof body.category === "string"
-      ? body.category.slice(0, 100) : "General";
-
-    const publishedAt = typeof body.publishedAt === "string"
-      ? body.publishedAt.slice(0, 100) : "";
-
-    if (!title) {
+    if (!title.trim()) {
       return res.status(400).json({
         success: false,
-        message: "News title is required."
+        error: "News title is required."
       });
     }
 
-    const cacheKey = [
-      "anji-study-v4",
-      title,
-      description,
-      category
-    ].join("|");
+    const cacheKey = "study-v4-" + Buffer
+      .from(title + newsText)
+      .toString("base64")
+      .slice(0, 100);
 
-    const cached = studyCache.get(cacheKey);
-    if (cached && Date.now() - cached.time < STUDY_CACHE_MS) {
-      return res.json({
-        success: true,
-        study: cached.data,
-        cached: true
-      });
-    }
+    const cached = getCache(cacheKey, 1440);
+    if (cached) return res.json(cached);
 
     const prompt = `
-You are ANJI, an expert Indian competitive exam teacher.
+You are ANJI, an expert Indian competitive-exam teacher.
 
-NEWS: ${title}
-DETAILS: ${description}
+Prepare a detailed, accurate, exam-oriented study lesson from this news.
+
+NEWS TITLE: ${title}
+NEWS DETAILS: ${newsText}
 CATEGORY: ${category}
 DATE: ${publishedAt}
+SOURCE: ${source}
 
-Use simple English and Telugu script.
-Never write Telugu using English letters.
-Do not invent facts, dates, statistics, PYQs or names.
-Mark uncertain facts "Needs verification".
-Clearly separate verified previous-year questions from practice questions.
+IMPORTANT RULES:
+- Explain in simple English.
+- Telugu explanation must be written ONLY in Telugu script.
+- Do not write Telugu using English letters.
+- Do not invent facts, statistics, dates, names or exam questions.
+- If a fact is uncertain, clearly say it needs verification.
+- Separate verified previous-year questions from newly created practice questions.
+- Do not claim an AI-created question is a real PYQ.
 
-Create these sections with the exact headings:
+Use these exact numbered headings:
 
 1. NEWS OVERVIEW
-Explain what happened, who was involved, where, when and why.
+Explain what happened in simple English.
 
 2. TELUGU EXPLANATION
-Explain in easy Telugu script only.
+Explain the same topic clearly in Telugu script.
 
 3. IMPORTANT EXAM POINTS
-Give 10 to 15 useful, non-repeated facts.
-Include relevant dates, locations, organisations, ministries,
-objectives, people, figures and key details.
+Give 10 to 15 useful exam points.
 
 4. EXAM SPECIAL FACTS
-Relevant full forms, headquarters, establishment years,
-ministries, important places and related static GK.
-Only include relevant and reliable facts.
+Include relevant full forms, headquarters, establishment years, ministries, locations and organisations. Include only relevant facts. Do not guess.
 
 5. WHY THIS NEWS MATTERS
-Explain national, state or international importance
-and competitive-exam relevance.
+Explain its importance for India and competitive exams.
 
 6. PREVIOUS EXAM CONNECTION
-Give a real previous-year question only if the exam and year
-are reliably known. Otherwise say:
-"No verified PYQ supplied. Use the practice questions below."
-Never invent a PYQ.
+Mention a previous exam question only if you can confidently identify it as a genuine PYQ. Give exam name and year. Otherwise clearly write:
+"No verified previous-year question is available in this lesson."
 
 7. FIVE INTERACTIVE QUIZ QUESTIONS
-
-Create exactly five MCQs. Use this exact format:
+Create exactly five MCQs based on this news.
+Use this exact format:
 
 Q1: Question text?
 A) Option one
 B) Option two
 C) Option three
 D) Option four
-Answer: B
-Explanation: Explain why this is correct.
+Answer: A
+Explanation: Short explanation.
 
-Repeat the same format for Q2, Q3, Q4 and Q5.
-Exactly four options and one correct answer per question.
-Do not put the answer in the question or options.
+Continue through Q5. Each question must have four options and one correct answer.
 
 8. QUICK REVISION
-Give 5 to 8 short revision facts.
+Give short revision points.
 
 9. IMPORTANT KEYWORDS
-Give key terms and their simple meanings.
+List important terms and their meanings.
 
-Be detailed, exam-focused and accurate.
+Keep the lesson useful for SSC, UPSC, Railway, Banking and Telangana government exams.
 `;
 
-    const study = await generateText(prompt, 5000);
+    const answer = await askGemini(prompt);
 
-    studyCache.set(cacheKey, {
-      time: Date.now(),
-      data: study
-    });
+    const result = {
+      success: true,
+      title,
+      answer,
+      text: answer,
+      study: answer
+    };
 
-    res.json({ success: true, study, cached: false });
+    setCache(cacheKey, result);
+    res.json(result);
 
   } catch (error) {
-    console.error("Study error:", error);
+    console.error("Study error:", error.message);
+
     res.status(500).json({
       success: false,
-      message: "Unable to generate study material. Please try again."
+      error: error.message || "Unable to generate study material."
     });
   }
 });
 
-/* AI PERSONAL TEACHER */
+// --------------------------------------------------
+// AI PERSONAL TEACHER
+// --------------------------------------------------
+
 app.post("/api/teacher", async (req, res) => {
   try {
-    if (!requireAI(res)) return;
+    const {
+      question = "",
+      message = "",
+      topic = "",
+      context = ""
+    } = req.body || {};
 
-    const question = String(req.body?.question || "").slice(0, 5000);
-    const subject = String(req.body?.subject || "General").slice(0, 100);
+    const userQuestion = cleanText(question || message || topic);
 
-    if (!question.trim()) {
+    if (!userQuestion) {
       return res.status(400).json({
         success: false,
-        message: "Please enter your question."
+        error: "Please enter your question."
       });
     }
 
     const prompt = `
-You are ANJI Personal Teacher for Indian students.
+You are ANJI AI Personal Teacher for Indian competitive-exam students.
 
-Subject: ${subject}
-Student question: ${question}
+Student question:
+${userQuestion}
+
+Additional context:
+${cleanText(context)}
 
 Teach from basic to advanced in simple English.
-Add a Telugu explanation using Telugu script only.
-Use examples, steps and a short recap.
-If it is a maths/science problem, show the working clearly.
-Never use Roman Telugu.
-Do not invent facts.
-End with three short practice questions and their answers.
+When useful, include a separate Telugu explanation written ONLY in Telugu script.
+Use examples, important facts, memory tricks and exam tips.
+Explain step by step. Do not invent facts.
+If the question is about current affairs, mention when information may need updating.
+
+End with three short practice questions.
 `;
 
-    const answer = await generateText(prompt, 3500);
-    res.json({ success: true, answer });
+    const answer = await askGemini(prompt);
+
+    res.json({
+      success: true,
+      answer,
+      text: answer,
+      result: answer
+    });
 
   } catch (error) {
-    console.error("Teacher error:", error);
+    console.error("Teacher error:", error.message);
+
     res.status(500).json({
       success: false,
-      message: "Teacher is temporarily unavailable."
+      error: error.message || "AI Teacher is temporarily unavailable."
     });
   }
 });
 
-/* MOCK TEST GENERATOR */
+// --------------------------------------------------
+// SOLVE QUESTION FROM PHOTO
+// --------------------------------------------------
+
+app.post("/api/solve-image", async (req, res) => {
+  try {
+    const { image, imageData, question = "" } = req.body || {};
+    const rawImage = image || imageData;
+
+    if (!rawImage || typeof rawImage !== "string") {
+      return res.status(400).json({
+        success: false,
+        error: "Please upload an image first."
+      });
+    }
+
+    const match = rawImage.match(
+      /^data:(image\/(?:jpeg|jpg|png|webp));base64,([A-Za-z0-9+/=]+)$/
+    );
+
+    if (!match) {
+      return res.status(400).json({
+        success: false,
+        error: "Please upload a JPG, PNG or WEBP image."
+      });
+    }
+
+    const mimeType = match[1] === "image/jpg" ? "image/jpeg" : match[1];
+    const base64Data = match[2];
+
+    if (base64Data.length > 7 * 1024 * 1024) {
+      return res.status(413).json({
+        success: false,
+        error: "Image is too large. Please choose a smaller image."
+      });
+    }
+
+    const prompt = `
+You are ANJI AI study assistant.
+Read the uploaded educational image carefully.
+
+${cleanText(question)}
+
+Explain the question in simple English.
+Show the solution step by step.
+Give the final answer clearly.
+If the image is unclear, say which part cannot be read.
+Do not guess missing text or numbers.
+For relevant topics, add a short Telugu explanation in Telugu script.
+`;
+
+    const answer = await askGeminiWithImage(
+      prompt,
+      mimeType,
+      base64Data
+    );
+
+    res.json({
+      success: true,
+      answer,
+      text: answer,
+      result: answer
+    });
+
+  } catch (error) {
+    console.error("Image solver error:", error.message);
+
+    res.status(500).json({
+      success: false,
+      error: error.message || "Unable to solve this image."
+    });
+  }
+});
+
+// --------------------------------------------------
+// MOCK TEST GENERATOR
+// --------------------------------------------------
+
 app.post("/api/mock-test", async (req, res) => {
   try {
-    if (!requireAI(res)) return;
+    const {
+      topic = "General Knowledge",
+      subject = "",
+      count = 10,
+      difficulty = "Mixed",
+      exam = "General Competitive Exams"
+    } = req.body || {};
 
-    const subject = String(req.body?.subject || "General Knowledge")
-      .slice(0, 100);
-
-    const count = Math.max(
-      5,
-      Math.min(100, Number(req.body?.count) || 20)
+    const testTopic = cleanText(subject || topic);
+    const questionCount = Math.max(
+      1,
+      Math.min(Number(count) || 10, 100)
     );
 
     const prompt = `
-Create ${count} original practice MCQs for an Indian competitive exam.
-Subject: ${subject}
+Create ${questionCount} original practice MCQs for ANJI.
 
-Return ONLY valid JSON in this structure:
+Exam: ${cleanText(exam)}
+Topic: ${testTopic}
+Difficulty: ${cleanText(difficulty)}
+
+Return ONLY valid JSON. No markdown fences.
+
+Use this exact structure:
 {
+  "title": "Practice Test",
   "questions": [
     {
       "question": "Question text",
-      "options": ["A option", "B option", "C option", "D option"],
+      "options": ["Option A", "Option B", "Option C", "Option D"],
       "answer": 0,
       "explanation": "Short explanation"
     }
   ]
 }
 
-The answer is a zero-based option index: 0, 1, 2 or 3.
-Exactly four options per question.
-Do not claim these are previous-year questions.
-Do not repeat questions.
-Use accurate facts. If uncertain, choose another question.
+Rules:
+- Exactly ${questionCount} questions.
+- Four options per question.
+- answer must be a number: 0, 1, 2 or 3.
+- Provide accurate answers and explanations.
+- Questions must be original practice questions, NOT falsely labelled as previous-year questions.
+- Avoid duplicate questions.
 `;
 
-    const raw = await generateText(prompt, 8000);
-    const cleaned = raw.replace(/```json|```/g, "").trim();
-    const parsed = JSON.parse(cleaned);
+    const raw = await askGemini(prompt);
 
-    if (!Array.isArray(parsed.questions) ||
-        parsed.questions.length < 5) {
-      throw new Error("Invalid mock test returned by AI.");
+    let parsed;
+    try {
+      const cleaned = raw
+        .replace(/```json/gi, "")
+        .replace(/```/g, "")
+        .trim();
+
+      const start = cleaned.indexOf("{");
+      const end = cleaned.lastIndexOf("}");
+
+      if (start === -1 || end === -1) {
+        throw new Error("No JSON object found.");
+      }
+
+      parsed = JSON.parse(cleaned.slice(start, end + 1));
+    } catch (parseError) {
+      return res.status(500).json({
+        success: false,
+        error: "The test could not be formatted. Please try again."
+      });
+    }
+
+    if (!Array.isArray(parsed.questions)) {
+      return res.status(500).json({
+        success: false,
+        error: "The AI response did not contain valid questions."
+      });
     }
 
     const questions = parsed.questions
-      .slice(0, count)
-      .filter(q =>
+      .filter((q) =>
+        q &&
         typeof q.question === "string" &&
         Array.isArray(q.options) &&
         q.options.length === 4 &&
         Number.isInteger(q.answer) &&
         q.answer >= 0 &&
         q.answer <= 3
-      );
+      )
+      .slice(0, questionCount);
 
-    res.json({ success: true, subject, questions });
-
-  } catch (error) {
-    console.error("Mock test error:", error);
-    res.status(500).json({
-      success: false,
-      message: "Could not create the mock test. Please try again."
-    });
-  }
-});
-
-/* PHOTO QUESTION SOLVER */
-app.post("/api/solve-image", async (req, res) => {
-  try {
-    if (!requireAI(res)) return;
-
-    const question = String(req.body?.question || "").slice(0, 2000);
-    const imageData = String(req.body?.image || "");
-
-    const match = imageData.match(
-      /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/
-    );
-
-    if (!match) {
-      return res.status(400).json({
+    if (questions.length === 0) {
+      return res.status(500).json({
         success: false,
-        message: "Please upload a PNG, JPG or WEBP image."
+        error: "No valid questions were generated. Please try again."
       });
     }
-
-    const mimeType = match[1];
-    const base64Data = match[2];
-
-    if (base64Data.length > 8 * 1024 * 1024) {
-      return res.status(413).json({
-        success: false,
-        message: "Image is too large. Please choose a smaller image."
-      });
-    }
-
-    const response = await ai.models.generateContent({
-      model: GEMINI_MODEL,
-      contents: [
-        {
-          inlineData: {
-            mimeType,
-            data: base64Data
-          }
-        },
-        {
-          text: `
-You are ANJI AI Teacher.
-Read the educational question in this image.
-${question ? "Student's extra instruction: " + question : ""}
-Explain the answer step by step in simple English.
-Then give a Telugu explanation in Telugu script only.
-If the image is unclear, say so instead of guessing.
-Never use Roman Telugu.
-`
-        }
-      ],
-      config: {
-        temperature: 0.2,
-        maxOutputTokens: 3500
-      }
-    });
 
     res.json({
       success: true,
-      answer: response.text || "No answer was generated."
+      title: parsed.title || `${testTopic} Practice Test`,
+      topic: testTopic,
+      count: questions.length,
+      questions,
+      text: JSON.stringify(questions)
     });
 
   } catch (error) {
-    console.error("Image solve error:", error);
+    console.error("Mock test error:", error.message);
+
     res.status(500).json({
       success: false,
-      message: "Could not read this image. Please try another image."
+      error: error.message || "Unable to generate mock test."
     });
   }
 });
 
+// --------------------------------------------------
+// SERVER START
+// --------------------------------------------------
+
 app.listen(PORT, () => {
-  console.log("ANJI API running on port " + PORT);
+  console.log(`ANJI API running on port ${PORT}`);
+  console.log(`Gemini configured: ${Boolean(GEMINI_API_KEY)}`);
+  console.log(`Gemini model: ${MODEL}`);
 });
