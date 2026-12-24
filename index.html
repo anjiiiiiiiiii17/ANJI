@@ -31,9 +31,48 @@ footer{border-top:1px solid var(--line);padding:24px 0 35px;color:var(--muted);f
 @media(max-width:600px){.aiStatusList{grid-template-columns:1fr}}
 
 @media(max-width:850px){.hero{grid-template-columns:1fr}.newsGrid,.videoGrid{grid-template-columns:repeat(2,1fr)}.navlinks{display:none}.menuBtn{display:block}}@media(max-width:600px){.wrap{padding:0 16px}.nav{height:66px}.welcome{display:block}.date{text-align:left;margin-top:12px}.newsGrid,.videoGrid,.lower{grid-template-columns:1fr}.heroMain{padding:23px}.heroSide{min-height:210px}.filters{overflow:auto;flex-wrap:nowrap;padding-bottom:4px}.filter{white-space:nowrap}}
+
+/* ANJI animated welcome intro */
+#anjiIntro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 42%,#25245a 0%,#10172e 45%,#070b18 100%);color:#f5f7ff;transition:opacity .75s ease,visibility .75s ease}
+#anjiIntro.isLeaving{opacity:0;visibility:hidden;pointer-events:none}
+.introGlow{position:absolute;width:min(75vw,650px);aspect-ratio:1;border-radius:50%;background:conic-gradient(from 0deg,transparent,#8b7cff55,#52d6d055,transparent,#8b7cff55,transparent);filter:blur(2px);animation:introSpin 13s linear infinite}
+.introGlow:before{content:"";position:absolute;inset:12%;border-radius:50%;background:#0b1020;box-shadow:0 0 90px #766aff44}
+.introOrbit{position:absolute;width:min(88vw,720px);aspect-ratio:1;border:1px solid #ffffff17;border-radius:50%;animation:introSpin 22s linear infinite}
+.introOrbit:before,.introOrbit:after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:#52d6d0;box-shadow:0 0 24px #52d6d0;top:14%;left:18%}
+.introOrbit:after{width:8px;height:8px;background:#a99aff;box-shadow:0 0 22px #a99aff;top:76%;left:82%}
+.introContent{position:relative;z-index:2;text-align:center;padding:28px 22px;max-width:680px;animation:introRise 1.1s cubic-bezier(.2,.8,.2,1) both}
+.introLogo{width:88px;height:88px;margin:0 auto 22px;border-radius:27px;display:grid;place-items:center;font-size:35px;font-weight:950;letter-spacing:1px;color:white;background:linear-gradient(135deg,#8b7cff,#52d6d0);box-shadow:0 15px 55px #766aff66;animation:introFloat 3s ease-in-out infinite}
+.introKicker{font-size:11px;letter-spacing:4px;font-weight:800;color:#80e5df;text-transform:uppercase}
+.introTitle{font-size:clamp(36px,8vw,68px);line-height:1.04;letter-spacing:-2px;margin:13px 0 12px;font-weight:900}
+.introTitle span{background:linear-gradient(90deg,#fff,#a99aff,#69e3dc);background-clip:text;-webkit-background-clip:text;color:transparent}
+.introSub{font-size:clamp(13px,2vw,17px);color:#c2cbe4;margin:0 auto;max-width:520px}
+.introPills{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:25px 0}
+.introPills span{border:1px solid #ffffff25;background:#ffffff0d;border-radius:99px;padding:7px 12px;font-size:11px;color:#e1e7fb}
+.introEnter{border:0;border-radius:14px;padding:14px 25px;background:linear-gradient(110deg,#8b7cff,#52cfc9);color:#071322;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 10px 35px #625bdb55;transition:transform .2s,box-shadow .2s}
+.introEnter:hover{transform:translateY(-3px);box-shadow:0 15px 42px #625bdb88}
+.introFoot{margin-top:18px;font-size:10px;letter-spacing:1.5px;color:#8592b2}
+@keyframes introSpin{to{transform:rotate(360deg)}}
+@keyframes introRise{from{opacity:0;transform:translateY(28px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes introFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){#anjiIntro *,#anjiIntro:before{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
+
+<div id="anjiIntro" role="dialog" aria-label="Welcome to ANJI">
+  <div class="introGlow"></div><div class="introOrbit"></div>
+  <div class="introContent">
+    <div class="introLogo">A</div>
+    <div class="introKicker">Your learning journey starts here</div>
+    <h1 class="introTitle">Welcome to <span>ANJI</span></h1>
+    <p class="introSub">Smart Learning Platform — learn current affairs, understand concepts, practise questions and grow every day.</p>
+    <div class="introPills"><span>✦ Current Affairs</span><span>✦ AI Study</span><span>✦ Daily Practice</span></div>
+    <button class="introEnter" id="enterAnjiBtn">Enter ANJI&nbsp; →</button>
+    <div class="introFoot">LEARN • PRACTISE • ACHIEVE</div>
+  </div>
+</div>
+
 <div class="topbar"><div class="wrap nav">
 <a class="brand" href="#"><span class="logo">A</span><span><strong>ANJI</strong><small>SMART LEARNING PLATFORM</small></span></a>
 <nav class="navlinks"><a href="#news">Current Affairs</a><a href="#learn">Learn</a><a href="#videos">Videos</a><a href="#practice">Practice</a></nav>
@@ -112,6 +151,17 @@ $('studyModal').addEventListener('click',e=>{if(e.target.id==='studyModal')close
 $('themeBtn').addEventListener('click',()=>document.body.classList.toggle('light'));
 $('menuBtn').addEventListener('click',()=>{const nav=document.querySelector('.navlinks');nav.style.display=nav.style.display==='flex'?'none':'flex';});
 $('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+/* Welcome intro: show on each fresh website open */
+const anjiIntro = document.getElementById('anjiIntro');
+function enterAnji(){
+  if(!anjiIntro) return;
+  anjiIntro.classList.add('isLeaving');
+  window.setTimeout(()=>{anjiIntro.style.display='none';},800);
+}
+document.getElementById('enterAnjiBtn')?.addEventListener('click',enterAnji);
+document.addEventListener('keydown',e=>{if(e.key==='Escape' && anjiIntro && !anjiIntro.classList.contains('isLeaving'))enterAnji();});
+
 renderQuiz();renderVideos();loadNews();
 </script>
 </body>
