@@ -1,179 +1,667 @@
- <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0b1020">
-<meta name="description" content="ANJI Smart Learning Platform — current affairs, AI study and exam practice.">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>ANJI — Smart Learning Platform</title>
-<style>
-:root{--bg:#0b1020;--panel:#121a2d;--panel2:#18233b;--text:#eef3ff;--muted:#9ba9c4;--line:#ffffff14;--accent:#8b7cff;--cyan:#52d6d0;--good:#65d6a4;--shadow:0 18px 50px #0003}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#342d70 0%,transparent 65%),var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-body.light{--bg:#f4f6fc;--panel:#fff;--panel2:#f0f2fb;--text:#182039;--muted:#66718b;--line:#1b285018;--shadow:0 15px 40px #1b285012;background:radial-gradient(900px 500px at 80% -10%,#ddd9ff 0%,transparent 65%),var(--bg)}
-a{color:inherit}button,input{font:inherit}.wrap{max-width:1220px;margin:auto;padding:0 24px}.topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
-.nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:11px;text-decoration:none}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--cyan));display:grid;place-items:center;font-weight:900;color:white;box-shadow:0 8px 25px #7568ef55}.brand strong{font-size:20px;letter-spacing:2px}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px;font-weight:700}.navlinks{display:flex;gap:25px}.navlinks a{text-decoration:none;color:var(--muted);font-size:13px}.navlinks a:hover{color:var(--text)}.navright{display:flex;align-items:center;gap:10px}.iconbtn,.menuBtn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:10px 12px;cursor:pointer}.menuBtn{display:none}
-main{padding:30px 0 70px}.appActions{padding-top:18px;padding-bottom:0}.appActionLeft{display:flex;gap:10px;flex-wrap:wrap}.appActionLeft button{font-size:12px}.welcome{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:24px}.eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.welcome h1{font-size:clamp(29px,4vw,43px);line-height:1.12;margin:8px 0}.welcome p{color:var(--muted);margin:0}.date{color:var(--muted);font-size:12px;text-align:right}
-.hero{display:grid;grid-template-columns:1.4fr .8fr;gap:18px}.heroMain{padding:30px;border:1px solid #9b8cff44;border-radius:24px;background:linear-gradient(120deg,#272451,#171e3d 65%,#143c50);box-shadow:var(--shadow);position:relative;overflow:hidden}.heroMain:after{content:"✦";position:absolute;right:35px;top:18px;font-size:100px;color:#ffffff13}.heroMain h2{font-size:clamp(23px,3vw,32px);line-height:1.2;max-width:560px;margin:10px 0}.heroMain p{color:#d2d7ef;max-width:560px}.tag{display:inline-flex;align-items:center;gap:7px;border:1px solid #ffffff26;background:#ffffff12;border-radius:99px;padding:6px 10px;font-size:11px;color:#e8e7ff}.cta{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:11px 16px;border-radius:12px;background:white;color:#211d50;text-decoration:none;font-weight:800;font-size:13px}
-.heroSide{padding:23px;border-radius:24px;border:1px solid var(--line);background:linear-gradient(145deg,var(--panel2),var(--panel));box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:space-between}.heroSide .orb{width:78px;height:78px;border-radius:25px;background:linear-gradient(145deg,#8b7cff,#52d6d0);display:grid;place-items:center;font-size:35px;box-shadow:0 12px 35px #786cff55}.heroSide h3{margin:18px 0 4px;font-size:18px}.heroSide p{margin:0;color:var(--muted);font-size:13px}.miniStats{display:flex;gap:18px;margin-top:20px}.miniStats b{font-size:21px;display:block}.miniStats span{font-size:11px;color:var(--muted)}
-.sectionHead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:34px 0 15px}.sectionHead h2{font-size:20px;margin:0}.sectionHead p{margin:3px 0 0;color:var(--muted);font-size:12px}.mutedLink{color:var(--cyan);text-decoration:none;font-size:12px;font-weight:700}.tools{display:flex;gap:10px;flex-wrap:wrap}.search{flex:1;min-width:210px;position:relative}.search input{width:100%;padding:12px 14px 12px 40px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);outline:none}.search:before{content:"⌕";position:absolute;left:14px;top:6px;font-size:24px;color:var(--muted)}.filters{display:flex;gap:7px;flex-wrap:wrap}.filter{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:99px;padding:9px 13px;font-size:12px;cursor:pointer}.filter.active{background:#8b7cff22;border-color:#8b7cff88;color:var(--text)}
-.newsGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.newsCard{padding:18px;border:1px solid var(--line);background:var(--panel);border-radius:18px;min-height:205px;display:flex;flex-direction:column;transition:.2s}.newsCard:hover{transform:translateY(-3px);border-color:#8b7cff77}.newsMeta{display:flex;justify-content:space-between;gap:8px;align-items:center;color:var(--muted);font-size:10px}.category{color:var(--cyan);font-weight:800;text-transform:uppercase;letter-spacing:.7px}.newsCard h3{font-size:15px;line-height:1.4;margin:13px 0 8px}.newsCard p{color:var(--muted);font-size:12px;margin:0 0 15px}.status{padding:22px;border:1px dashed var(--line);border-radius:18px;color:var(--muted);text-align:center;grid-column:1/-1}.status button{margin-top:10px}
-.lower{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}.panel{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:22px}.panel h3{margin:0 0 5px;font-size:18px}.panel .sub{margin:0 0 16px;color:var(--muted);font-size:12px}.topicRow{display:flex;align-items:center;gap:13px;padding:13px 0;border-top:1px solid var(--line)}.topicIcon{width:40px;height:40px;border-radius:13px;background:var(--panel2);display:grid;place-items:center;font-size:19px}.topicRow b{display:block;font-size:13px}.topicRow small{color:var(--muted)}.topicRow a{margin-left:auto;color:var(--cyan);font-size:12px;text-decoration:none}
-.quizQ{font-weight:700;font-size:14px;margin:15px 0 10px}.option{display:block;width:100%;text-align:left;padding:10px 12px;margin:7px 0;border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--text);cursor:pointer;font-size:12px}.option:hover{border-color:var(--accent)}.option.selected{border-color:var(--accent);background:#8b7cff22}.option.correct{border-color:var(--good);background:#65d6a422}.option.wrong{border-color:#e5a35b;background:#e5a35b18}.feedback{min-height:20px;font-size:12px;color:var(--good)}.actionRow{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.primaryBtn{border:0;border-radius:11px;padding:10px 15px;background:linear-gradient(110deg,var(--accent),#5c9de8);color:white;font-weight:750;cursor:pointer}.primaryBtn:disabled{opacity:.45;cursor:not-allowed}.smallNote{font-size:11px;color:var(--muted);margin-top:12px}
-footer{border-top:1px solid var(--line);padding:24px 0 35px;color:var(--muted);font-size:11px}.foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.modalBody{max-width:760px;margin:5vh auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow)}.modalText{margin-top:20px;padding:20px;border-radius:16px;background:var(--panel2);border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.8}
-.studySection{margin-top:16px;padding:17px;border:1px solid var(--line);border-radius:16px;background:var(--panel2)}.studySection h3{margin:0 0 10px;font-size:15px;color:var(--cyan)}.studyBody{font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}.studyQuiz{margin-top:18px;padding:18px;border:1px solid #8b7cff66;border-radius:18px;background:linear-gradient(135deg,#8b7cff12,#52d6d010)}.studyQuiz h3{margin:0 0 5px}.studyQuizOption{display:block;width:100%;text-align:left;padding:12px;margin:8px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);cursor:pointer;font-size:13px}.studyQuizOption.selected{border-color:var(--accent);background:#8b7cff22}.studyQuizOption.correct{border-color:var(--good);background:#65d6a422}.studyQuizOption.wrong{border-color:#e5a35b;background:#e5a35b18}.studyQuizOption:disabled{cursor:default}.studyQuizFeedback{margin-top:12px;padding:12px;border-radius:12px;background:var(--panel);font-size:13px;line-height:1.6}.studyQuizProgress{font-size:11px;color:var(--muted);margin-bottom:12px}
-.aiLoading{margin-top:18px;padding:22px;border:1px solid #8b7cff55;border-radius:18px;background:linear-gradient(135deg,#8b7cff12,#52d6d010);text-align:center}.aiSpinner{width:42px;height:42px;margin:0 auto 13px;border:3px solid #8b7cff30;border-top-color:var(--accent);border-right-color:var(--cyan);border-radius:50%;animation:anjiSpin .85s linear infinite}@keyframes anjiSpin{to{transform:rotate(360deg)}}.aiLoading h3{margin:0 0 5px;font-size:16px}.aiLoading p{margin:0;color:var(--muted);font-size:12px}.aiStatusList{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:17px;text-align:left}.aiStatus{display:flex;align-items:center;gap:8px;padding:10px 11px;border:1px solid var(--line);border-radius:11px;background:var(--panel)}.aiDot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 4px #52d6d018}.aiStatus b{display:block;font-size:11px}.aiStatus small{display:block;color:var(--muted);font-size:10px}
-@media(max-width:850px){.hero{grid-template-columns:1fr}.newsGrid{grid-template-columns:repeat(2,1fr)}.navlinks{display:none}.menuBtn{display:block}}@media(max-width:600px){.wrap{padding:0 16px}.nav{height:66px}.welcome{display:block}.date{text-align:left;margin-top:12px}.newsGrid,.lower{grid-template-columns:1fr}.heroMain{padding:23px}.heroSide{min-height:210px}.filters{overflow:auto;flex-wrap:nowrap;padding-bottom:4px}.filter{white-space:nowrap}.aiStatusList{grid-template-columns:1fr}}
-/* ANJI animated welcome intro */
-#anjiIntro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 42%,#25245a 0%,#10172e 45%,#070b18 100%);color:#f5f7ff;transition:opacity .75s ease,visibility .75s ease}#anjiIntro.isLeaving{opacity:0;visibility:hidden;pointer-events:none}.introGlow{position:absolute;width:min(75vw,650px);aspect-ratio:1;border-radius:50%;background:conic-gradient(from 0deg,transparent,#8b7cff55,#52d6d055,transparent,#8b7cff55,transparent);filter:blur(2px);animation:introSpin 13s linear infinite}.introGlow:before{content:"";position:absolute;inset:12%;border-radius:50%;background:#0b1020;box-shadow:0 0 90px #766aff44}.introOrbit{position:absolute;width:min(88vw,720px);aspect-ratio:1;border:1px solid #ffffff17;border-radius:50%;animation:introSpin 22s linear infinite}.introOrbit:before,.introOrbit:after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:#52d6d0;box-shadow:0 0 24px #52d6d0;top:14%;left:18%}.introOrbit:after{width:8px;height:8px;background:#a99aff;box-shadow:0 0 22px #a99aff;top:76%;left:82%}.introContent{position:relative;z-index:2;text-align:center;padding:28px 22px;max-width:680px;animation:introRise 1.1s cubic-bezier(.2,.8,.2,1) both}.introLogo{width:88px;height:88px;margin:0 auto 22px;border-radius:27px;display:grid;place-items:center;font-size:35px;font-weight:950;letter-spacing:1px;color:white;background:linear-gradient(135deg,#8b7cff,#52d6d0);box-shadow:0 15px 55px #766aff66;animation:introFloat 3s ease-in-out infinite}.introKicker{font-size:11px;letter-spacing:4px;font-weight:800;color:#80e5df;text-transform:uppercase}.introTitle{font-size:clamp(36px,8vw,68px);line-height:1.04;letter-spacing:-2px;margin:13px 0 12px;font-weight:900}.introTitle span{background:linear-gradient(90deg,#fff,#a99aff,#69e3dc);background-clip:text;-webkit-background-clip:text;color:transparent}.introSub{font-size:clamp(13px,2vw,17px);color:#c2cbe4;margin:0 auto;max-width:520px}.introPills{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:25px 0}.introPills span{border:1px solid #ffffff25;background:#ffffff0d;border-radius:99px;padding:7px 12px;font-size:11px;color:#e1e7fb}.introEnter{border:0;border-radius:14px;padding:14px 25px;background:linear-gradient(110deg,#8b7cff,#52cfc9);color:#071322;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 10px 35px #625bdb55;transition:transform .2s,box-shadow .2s}.introEnter:hover{transform:translateY(-3px);box-shadow:0 15px 42px #625bdb88}.introFoot{margin-top:18px;font-size:10px;letter-spacing:1.5px;color:#8592b2}@keyframes introSpin{to{transform:rotate(360deg)}}@keyframes introRise{from{opacity:0;transform:translateY(28px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes introFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}@media(prefers-reduced-motion:reduce){#anjiIntro *,#anjiIntro:before{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<div id="anjiIntro" role="dialog" aria-label="Welcome to ANJI"><div class="introGlow"></div><div class="introOrbit"></div><div class="introContent"><div class="introLogo">A</div><div class="introKicker">Your learning journey starts here</div><h1 class="introTitle">Welcome to <span>ANJI</span></h1><p class="introSub">Smart Learning Platform — learn current affairs, understand concepts, practise questions and grow every day.</p><div class="introPills"><span>✦ Current Affairs</span><span>✦ AI Study</span><span>✦ Daily Practice</span></div><button class="introEnter" id="enterAnjiBtn">Enter ANJI&nbsp; →</button><div class="introFoot">LEARN • PRACTISE • ACHIEVE</div></div></div>
-<div class="topbar"><div class="wrap nav"><a class="brand" href="#"><span class="logo">A</span><span><strong>ANJI</strong><small>SMART LEARNING PLATFORM</small></span></a><nav class="navlinks"><a href="#news">Current Affairs</a><a href="#learn">Learn</a><a href="#practice">Practice</a></nav><div class="navright"><button class="iconbtn" id="themeBtn" aria-label="Toggle theme">☼</button><a class="iconbtn" href="#practice" style="text-decoration:none;font-size:12px">Start learning ↗</a><button class="menuBtn" id="menuBtn">☰</button></div></div></div>
-<div class="wrap appActions"><div class="appActionLeft"><button class="primaryBtn" id="installAnjiBtn">⬇ Install ANJI</button><button class="iconbtn" id="shareAnjiBtn">↗ Share ANJI</button></div></div>
-<main class="wrap">
-<div class="welcome"><div><div class="eyebrow">LEARN • PRACTICE • GROW</div><h1>Good learning starts<br><span style="background:linear-gradient(90deg,#9a8cff,#55d8d0);background-clip:text;color:transparent">with one smart step.</span></h1><p>Your daily space for competitive exam preparation.</p></div><div class="date" id="today"></div></div>
-<section class="hero"><div class="heroMain"><span class="tag">✦ YOUR DAILY LEARNING HUB</span><h2>Stay informed. Build knowledge. Get exam-ready.</h2><p>Explore current affairs, understand important topics in simple language, and strengthen your preparation with quick practice.</p><a class="cta" href="#news">Explore today's news <span>→</span></a></div><div class="heroSide"><div><div class="orb">🎓</div><h3>Small steps. Strong results.</h3><p>Learn a little every day with clear explanations and focused practice.</p></div><div class="miniStats"><div><b id="newsCount">—</b><span>News loaded</span></div><div><b>5</b><span>News categories</span></div><div><b>24/7</b><span>Learn anytime</span></div></div></div></section>
-<section id="news"><div class="sectionHead"><div><h2>Today's Current Affairs</h2><p>Latest headlines from the connected ANJI news feed.</p></div><a href="#" class="mutedLink" id="refreshBtn">↻ Refresh news</a></div><div class="tools"><div class="search"><input id="searchInput" type="search" placeholder="Search headlines, topics or sources..."></div><div class="filters" id="filters"><button class="filter active" data-cat="All">All</button><button class="filter" data-cat="India">India</button><button class="filter" data-cat="Telangana">Telangana</button><button class="filter" data-cat="Science & Technology">Science & Tech</button><button class="filter" data-cat="Sports">Sports</button><button class="filter" data-cat="Government & Schemes">Govt & Schemes</button></div></div><div class="newsGrid" id="newsGrid"><div class="status">Connecting to ANJI Live News…</div></div></section>
-<div class="lower">
-<section class="panel" id="learn"><div class="eyebrow">LEARN SMARTER</div><h3>Choose your learning path</h3><p class="sub">Build a steady routine across important exam areas.</p><div class="topicRow"><div class="topicIcon">📰</div><div><b>Current Affairs</b><small>Daily news and important updates</small></div><a href="#news">Explore →</a></div><div class="topicRow"><div class="topicIcon">📘</div><div><b>General Knowledge</b><small>Concepts, facts and revision</small></div><a href="#practice">Practice →</a></div><div class="topicRow"><div class="topicIcon">🔬</div><div><b>Science & Technology</b><small>Understand new developments</small></div><a href="#news">Explore →</a></div><div class="topicRow"><div class="topicIcon">🏛️</div><div><b>India & Telangana</b><small>State and national awareness</small></div><a href="#news">Explore →</a></div></section>
-<section class="panel" id="practice"><div class="eyebrow">DAILY CHALLENGE</div><h3>30-question knowledge check</h3><p class="sub" id="quizProgress">Question 1 of 30 · Choose one answer.</p><div class="quizQ" id="quizQuestion"></div><div id="quizOptions"></div><div class="feedback" id="quizFeedback" aria-live="polite"></div><div class="actionRow"><button class="primaryBtn" id="nextQuestionBtn" disabled>Next question →</button><button class="iconbtn" id="restartQuizBtn">↻ Restart</button></div><p class="smallNote" id="quizScore"></p></section>
-</div></main>
-<div id="studyModal" style="display:none;position:fixed;inset:0;z-index:50;background:#050814cc;backdrop-filter:blur(8px);padding:20px;overflow:auto"><div class="modalBody"><div style="display:flex;justify-content:space-between;gap:15px;align-items:center"><span class="eyebrow" id="modalLabel">ANJI NEWS</span><button class="iconbtn" id="closeModalBtn">✕ Close</button></div><div id="studyContent"></div></div></div>
-<footer><div class="wrap foot"><span>© ANJI Smart Learning Platform</span><span>Learn with clarity · Prepare with confidence</span></div></footer>
-<script>
-'use strict';
-const API_BASE='https://anji-news-api-2.onrender.com',API_URL=API_BASE+'/api/news';
-let allNews=[],activeCategory='All',currentRequest=0;
-const $=id=>document.getElementById(id),grid=$('newsGrid');
-function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function timeAgo(value){if(!value)return'Recent';const d=new Date(value);if(isNaN(d))return'Recent';return d.toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});}
-function cacheKey(n){return'anji_ai_v3_'+(n.link||n.title||'').trim().toLowerCase();}
-function getCachedStudy(n){try{const item=JSON.parse(localStorage.getItem(cacheKey(n))||'null');if(item&&item.study&&Date.now()-item.time<7*86400000)return item.study;}catch(e){}return null;}
-function setCachedStudy(n,study){try{localStorage.setItem(cacheKey(n),JSON.stringify({study,time:Date.now()}));}catch(e){}}
-function renderNews(){const q=$('searchInput').value.trim().toLowerCase();const list=allNews.filter(n=>(activeCategory==='All'||n.category===activeCategory)&&(`${n.title||''} ${n.summary||''} ${n.source||''}`).toLowerCase().includes(q));$('newsCount').textContent=allNews.length;if(!list.length){grid.innerHTML='<div class="status">No matching news found. Try another category or search.</div>';return;}grid.innerHTML=list.slice(0,30).map(n=>{const i=allNews.indexOf(n);return`<article class="newsCard"><div class="newsMeta"><span class="category">${esc(n.category||'News')}</span><span>${esc(timeAgo(n.publishedAt))}</span></div><h3>${esc(n.title||'News update')}</h3><p>${esc((n.summary||'News summary not available.').slice(0,170))}</p><div class="newsMeta"><span>${esc(n.source||'News source')}</span></div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:auto"><button class="filter" style="color:var(--cyan);border-color:#52d6d055" onclick="openStudy(${i})">Understand this ↗</button><button class="filter" style="color:var(--text)" onclick="readNews(${i})">Read on ANJI →</button></div></article>`;}).join('');}
-async function loadNews(){if(!grid)return;grid.innerHTML='<div class="status">Connecting to ANJI News Server and loading the latest headlines…</div>';const btn=$('refreshBtn');btn.textContent='↻ Updating…';try{const response=await fetch(API_URL);if(!response.ok)throw new Error('News service returned '+response.status);const data=await response.json();allNews=Array.isArray(data.news)?data.news:[];renderNews();const stamp=data.updatedAt?new Date(data.updatedAt).toLocaleString('en-IN'):'just now';document.querySelector('#news .sectionHead p').textContent=`${allNews.length} headlines · Feed updated ${stamp}.`;}catch(error){grid.innerHTML='<div class="status">News feed is temporarily unavailable.<br><button class="iconbtn" onclick="loadNews()">Try again</button></div>';$('newsCount').textContent='—';}finally{btn.textContent='↻ Refresh news';}}
-function showModal(label,html){$('modalLabel').textContent=label;$('studyContent').innerHTML=html;$('studyModal').style.display='block';}
-function readNews(i){const n=allNews[i];if(!n)return;showModal('READ ON ANJI',`<h2 style="font-size:24px;line-height:1.4;margin:20px 0 10px">${esc(n.title||'News update')}</h2><div class="newsMeta"><span class="category">${esc(n.category||'News')}</span><span>${esc(timeAgo(n.publishedAt))}</span></div><p style="color:var(--muted);font-size:12px;margin-top:12px">Source: ${esc(n.source||'News source')}</p><h3 style="margin-top:25px">News summary</h3><div class="modalText">${esc(n.summary||'A summary is not available for this news item.')}</div><p class="smallNote">This is the content supplied by the RSS feed. It may not include the publisher's complete article.</p><div class="actionRow"><button class="iconbtn" onclick="openStudy(${i})">✨ Understand with AI</button><button class="iconbtn" onclick="saveNews(${i})">☆ Save for revision</button>${n.link?`<a class="iconbtn" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Original source ↗</a>`:''}</div>`);}
-async function openStudy(i){const n=allNews[i];if(!n)return;const id=++currentRequest,cached=getCachedStudy(n);if(cached){showStudyResult(i,n,cached,'Saved AI explanation');return;}showModal('ANJI AI NEWS STUDY',`<h2 style="font-size:23px;margin:20px 0 10px">${esc(n.title||'News update')}</h2><div class="aiLoading" role="status" aria-live="polite"><div class="aiSpinner" aria-hidden="true"></div><h3>ANJI AI Study Engine</h3><p>Preparing your exam-focused explanation. This may take a few moments.</p><div class="aiStatusList"><div class="aiStatus"><span class="aiDot"></span><div><b>ANJI Cloud Server</b><small>Request in progress</small></div></div><div class="aiStatus"><span class="aiDot"></span><div><b>AI Study Engine</b><small>Generating study material</small></div></div></div></div>`);try{const response=await fetch(API_BASE+'/api/study',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:n.title||'News update',summary:n.summary||'',source:n.source||'',publishedAt:n.publishedAt||'',url:n.link||''})});const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||'AI explanation failed.');if(id!==currentRequest)return;setCachedStudy(n,data.study);showStudyResult(i,n,data.study,'New Gemini explanation');}catch(error){if(id!==currentRequest)return;showModal('ANJI AI NEWS STUDY',`<h2>ANJI AI could not finish this request</h2><p style="color:var(--muted)">The server or AI service may be temporarily busy. Details: ${esc(error.message)}</p><button class="iconbtn" onclick="openStudy(${i})">Try again</button>`);}}
-function parseStudySections(study){
- const lines=String(study||'').split(/\r?\n/),sections=[];let current=null;
- for(const line of lines){
-  const match=line.trim().match(/^(?:#{1,6}\s*)?(?:\*\*)?(\d+)\.\s*([A-Z][A-Z &-]+?)(?:\*\*)?\s*$/i);
-  if(match){current={number:Number(match[1]),title:match[2].trim().toUpperCase(),body:[]};sections.push(current);}
-  else if(current)current.body.push(line);
- }
- return sections.map(x=>({...x,body:x.body.join('\n').trim()}));
-}
-function parseNewsQuiz(text){
- const chunks=String(text||'').split(/(?=^\s*Q(?:uestion)?\s*\d+\s*[:.)-])/gim).filter(x=>/^\s*Q(?:uestion)?\s*\d+\s*[:.)-]/im.test(x));
- return chunks.map(chunk=>{
-  const q=chunk.match(/^\s*Q(?:uestion)?\s*\d+\s*[:.)-]\s*(.+)$/im);
-  const options=[...chunk.matchAll(/^\s*([A-D])[).]\s*(.+?)\s*$/gim)].map(m=>({key:m[1].toUpperCase(),text:m[2].trim()}));
-  const answer=chunk.match(/^\s*(?:Correct\s*)?Answer\s*:\s*([A-D])\b/im);
-  const explanation=chunk.match(/^\s*Explanation\s*:\s*([\s\S]*?)(?=^\s*Q(?:uestion)?\s*\d+\s*[:.)-]|$)/im);
-  if(!q||options.length!==4||!answer)return null;
-  return {question:q[1].trim(),options,answer:answer[1].toUpperCase(),explanation:explanation?explanation[1].trim():'Review the explanation in the study notes.'};
- }).filter(Boolean).slice(0,5);
-}
-let studyQuizState=null;
-function studyQuizMarkup(){
- const s=studyQuizState;if(!s)return '';
- if(s.index>=s.questions.length)return `<div class="studyQuiz"><div class="eyebrow">QUIZ COMPLETED</div><h3>Your news quiz result</h3><div style="font-size:30px;font-weight:850;margin:12px 0">${s.score} / ${s.questions.length}</div><p>You scored ${Math.round(s.score/s.questions.length*100)}%. Review the important points and try again.</p><button class="primaryBtn" data-study-quiz="restart">↻ Try again</button></div>`;
- const q=s.questions[s.index];
- return `<div class="studyQuiz"><div class="eyebrow">TEST YOUR KNOWLEDGE</div><h3>News Quiz</h3><div class="studyQuizProgress">Question ${s.index+1} of ${s.questions.length} · Score ${s.score}</div><div class="quizQ">${esc(q.question)}</div>${q.options.map(o=>`<button class="studyQuizOption ${s.selected===o.key?'selected':''} ${s.submitted&&o.key===q.answer?'correct':''} ${s.submitted&&s.selected===o.key&&o.key!==q.answer?'wrong':''}" data-study-option="${o.key}" ${s.submitted?'disabled':''}>${o.key}. ${esc(o.text)}</button>`).join('')}${s.submitted?`<div class="studyQuizFeedback"><b>${s.selected===q.answer?'Correct!':'Not quite.'}</b> ${esc(q.explanation)}</div><button class="primaryBtn" style="margin-top:12px" data-study-quiz="next">${s.index===s.questions.length-1?'See result →':'Next question →'}</button>`:`<button class="primaryBtn" style="margin-top:12px" data-study-quiz="submit" ${s.selected?'':'disabled'}>Submit answer</button>`}</div>`;
-}
-function showStudyResult(i,n,study,label){
- const sections=parseStudySections(study);const quizSection=sections.find(x=>/PRACTICE MCQ|NEWS QUIZ|QUIZ QUESTIONS/.test(x.title));
- const questions=quizSection?parseNewsQuiz(quizSection.body):[];
- studyQuizState=questions.length?{questions,index:0,selected:null,submitted:false,score:0}:null;
- const content=sections.length?sections.filter(x=>x!==quizSection).map(sec=>`<section class="studySection"><h3>${esc(sec.title.replace(/\s+/g,' '))}</h3><div class="studyBody">${esc(sec.body||'No additional details supplied.')}</div></section>`).join(''):`<div class="studySection"><h3>AI STUDY NOTES</h3><div class="studyBody">${esc(study)}</div></div>`;
- const quizHtml=questions.length?`<div id="newsQuizHost">${studyQuizMarkup()}</div>`:quizSection?`<section class="studySection"><h3>NEWS QUIZ</h3><div class="studyBody">${esc(quizSection.body)}\n\nInteractive quiz format could not be prepared for this response. Please regenerate the study notes.</div></section>`:'';
- showModal('ANJI AI NEWS STUDY',`<h2 style="font-size:23px;line-height:1.4;margin:20px 0 10px">${esc(n.title||'News update')}</h2><div class="newsMeta"><span class="category">${esc(n.category||'News')}</span><span>${esc(timeAgo(n.publishedAt))}</span></div><p class="smallNote">${esc(label)}</p>${content}${quizHtml}<div class="actionRow"><button class="iconbtn" onclick="saveNews(${i})">☆ Save for revision</button><button class="iconbtn" onclick="readNews(${i})">Read news</button><button class="iconbtn" onclick="closeStudy()">Back to headlines</button></div>`);
-}
-$('studyContent').addEventListener('click',e=>{
- const option=e.target.closest('[data-study-option]');const action=e.target.closest('[data-study-quiz]');if(!studyQuizState)return;
- if(option&&!studyQuizState.submitted){studyQuizState.selected=option.dataset.studyOption;const host=$('newsQuizHost');if(host)host.innerHTML=studyQuizMarkup();return;}
- if(!action)return;
- const type=action.dataset.studyQuiz;
- if(type==='submit'&&studyQuizState.selected&&!studyQuizState.submitted){const q=studyQuizState.questions[studyQuizState.index];studyQuizState.submitted=true;if(studyQuizState.selected===q.answer)studyQuizState.score++;}
- else if(type==='next'&&studyQuizState.submitted){studyQuizState.index++;studyQuizState.selected=null;studyQuizState.submitted=false;if(studyQuizState.index>=studyQuizState.questions.length){try{localStorage.setItem('anji_last_news_quiz',JSON.stringify({score:studyQuizState.score,total:studyQuizState.questions.length,date:new Date().toISOString()}));}catch(e){}}}
- else if(type==='restart'){studyQuizState={questions:studyQuizState.questions,index:0,selected:null,submitted:false,score:0};}
- const host=$('newsQuizHost');if(host)host.innerHTML=studyQuizMarkup();
-});
-function closeStudy(){$('studyModal').style.display='none';currentRequest++;}
-function saveNews(i){const n=allNews[i];if(!n)return;let saved=[];try{saved=JSON.parse(localStorage.getItem('anji_saved_news')||'[]');}catch(e){}if(!saved.some(x=>x.link===n.link)){saved.push({title:n.title,link:n.link,category:n.category,publishedAt:n.publishedAt});try{localStorage.setItem('anji_saved_news',JSON.stringify(saved));}catch(e){}}alert('Saved for revision on this browser.');}
+ 
+/* =========================================
+   ANJI COMPLETE LEARNING SUITE
+   Paste this before: renderQuiz();loadNews();
+========================================= */
 
-/* 30-question quiz: general knowledge, India, Telangana, science, economy and technology */
-const quizQuestions=[
-{q:"Which organisation is responsible for India's space programme?",o:["DRDO","ISRO","BARC","CSIR"],a:1,e:"ISRO is India's national space agency and leads the country's space programme."},
-{q:"What is the capital of Telangana?",o:["Warangal","Karimnagar","Hyderabad","Nizamabad"],a:2,e:"Hyderabad is the capital of Telangana."},
-{q:"Which is the largest planet in our solar system?",o:["Earth","Jupiter","Mars","Venus"],a:1,e:"Jupiter is the largest planet in the solar system."},
-{q:"The Constitution of India came into effect on which date?",o:["15 August 1947","26 January 1950","2 October 1950","26 November 1949"],a:1,e:"The Constitution came into effect on 26 January 1950, celebrated as Republic Day."},
-{q:"Which gas do plants mainly absorb during photosynthesis?",o:["Oxygen","Nitrogen","Carbon dioxide","Hydrogen"],a:2,e:"Plants absorb carbon dioxide and use light energy to make food."},
-{q:"What is the currency of Japan?",o:["Won","Yuan","Yen","Ringgit"],a:2,e:"Japan's currency is the yen."},
-{q:"Which institution is India's central bank?",o:["SBI","RBI","SEBI","NABARD"],a:1,e:"The Reserve Bank of India (RBI) is the country's central bank."},
-{q:"Which river flows through the city of Hyderabad?",o:["Ganga","Musi","Yamuna","Godavari"],a:1,e:"The Musi River flows through Hyderabad."},
-{q:"What does CPU stand for?",o:["Central Processing Unit","Computer Power Utility","Core Program Unit","Central Print Unit"],a:0,e:"CPU means Central Processing Unit, often called the computer's processor."},
-{q:"Which vitamin is produced in the skin with sunlight exposure?",o:["Vitamin A","Vitamin B12","Vitamin C","Vitamin D"],a:3,e:"Sunlight helps the skin produce vitamin D."},
-{q:"Who is known as the chief architect of the Indian Constitution?",o:["Mahatma Gandhi","Dr. B. R. Ambedkar","Jawaharlal Nehru","Sardar Patel"],a:1,e:"Dr. B. R. Ambedkar chaired the Drafting Committee of the Constituent Assembly."},
-{q:"Which is the national animal of India?",o:["Asiatic lion","Bengal tiger","Elephant","Leopard"],a:1,e:"The Bengal tiger is India's national animal."},
-{q:"What is the full form of GDP?",o:["Gross Domestic Product","General Development Plan","Global Domestic Production","Gross Demand Price"],a:0,e:"GDP measures the value of final goods and services produced within a country during a period."},
-{q:"Which planet is called the Red Planet?",o:["Venus","Mars","Mercury","Saturn"],a:1,e:"Mars appears reddish because of iron oxide on its surface."},
-{q:"Which body conducts elections to Parliament and state legislatures in India?",o:["UPSC","Election Commission of India","NITI Aayog","Finance Commission"],a:1,e:"The Election Commission of India supervises elections to Parliament, state legislatures and the offices specified in the Constitution."},
-{q:"Which is the largest ocean on Earth?",o:["Atlantic Ocean","Indian Ocean","Pacific Ocean","Arctic Ocean"],a:2,e:"The Pacific Ocean is the largest and deepest ocean."},
-{q:"Bathukamma is a major floral festival celebrated in which state?",o:["Kerala","Telangana","Punjab","Assam"],a:1,e:"Bathukamma is a floral festival strongly associated with Telangana."},
-{q:"What is the chemical symbol for gold?",o:["Ag","Gd","Au","Go"],a:2,e:"Au comes from the Latin word aurum, meaning gold."},
-{q:"Which is the lower house of India's Parliament?",o:["Rajya Sabha","Lok Sabha","Vidhan Parishad","Gram Sabha"],a:1,e:"The Lok Sabha is the House of the People and the lower house of Parliament."},
-{q:"What is the SI unit of electric current?",o:["Volt","Watt","Ampere","Ohm"],a:2,e:"Electric current is measured in amperes."},
-{q:"Which Telangana project is associated with the Godavari River?",o:["Kaleshwaram Lift Irrigation Project","Sardar Sarovar Project","Tehri Project","Hirakud Project"],a:0,e:"The Kaleshwaram Lift Irrigation Project is built on the Godavari River system in Telangana."},
-{q:"Which organisation regulates the securities market in India?",o:["RBI","SEBI","IRDAI","NABARD"],a:1,e:"SEBI regulates India's securities and capital markets."},
-{q:"Which part of a plant mainly absorbs water from soil?",o:["Leaf","Flower","Root","Fruit"],a:2,e:"Roots absorb water and minerals from the soil."},
-{q:"What is the name of India's first mission to the Sun?",o:["Chandrayaan-3","Mangalyaan","Aditya-L1","Gaganyaan"],a:2,e:"Aditya-L1 is India's first space-based solar observatory mission."},
-{q:"Which day is celebrated as National Science Day in India?",o:["28 February","5 June","15 August","14 November"],a:0,e:"National Science Day is observed on 28 February to mark C. V. Raman's discovery of the Raman Effect."},
-{q:"Which is the largest state in India by area?",o:["Madhya Pradesh","Maharashtra","Rajasthan","Uttar Pradesh"],a:2,e:"Rajasthan is India's largest state by geographical area."},
-{q:"What does ATM commonly stand for in banking?",o:["Automated Teller Machine","Automatic Transfer Mode","Account Tracking Method","All Time Money"],a:0,e:"ATM stands for Automated Teller Machine."},
-{q:"Which gas is most abundant in Earth's atmosphere?",o:["Oxygen","Carbon dioxide","Nitrogen","Hydrogen"],a:2,e:"Nitrogen makes up about 78% of Earth's atmosphere."},
-{q:"Which Indian freedom movement began in 1942?",o:["Non-Cooperation Movement","Civil Disobedience Movement","Quit India Movement","Swadeshi Movement"],a:2,e:"The Quit India Movement was launched in August 1942."},
-{q:"What is the main function of the heart?",o:["Digest food","Pump blood","Filter air","Control balance"],a:1,e:"The heart pumps blood through the circulatory system."}
-];
-let quizIndex=0,quizScore=0,quizAnswered=false,quizDone=false;
-function renderQuiz(){const q=quizQuestions[quizIndex];$('quizProgress').textContent=quizDone?'Challenge completed':`Question ${quizIndex+1} of ${quizQuestions.length} · Choose one answer.`;$('quizQuestion').textContent=quizDone?'Your result':q.q;$('quizOptions').innerHTML=quizDone?`<div class="modalText" style="margin-top:10px"><h2 style="margin-top:0">${quizScore} / ${quizQuestions.length}</h2><p>You scored ${Math.round(quizScore/quizQuestions.length*100)}%.</p>${quizScore>=24?'Excellent work! Keep revising.':quizScore>=15?'Good effort. Review the explanations and try again.':'Keep practising. You can improve with revision.'}</div>`:q.o.map((option,i)=>`<button class="option" data-option="${i}">${String.fromCharCode(65+i)}. ${esc(option)}</button>`).join('');$('quizFeedback').textContent='';$('nextQuestionBtn').disabled=true;$('nextQuestionBtn').textContent=quizIndex===quizQuestions.length-1?'See result →':'Next question →';$('quizScore').textContent=`Score: ${quizScore} correct so far`;}
-$('quizOptions').addEventListener('click',e=>{const btn=e.target.closest('button[data-option]');if(!btn||quizAnswered||quizDone)return;quizAnswered=true;const chosen=Number(btn.dataset.option),q=quizQuestions[quizIndex];$('quizOptions').querySelectorAll('button').forEach(b=>{b.disabled=true;const v=Number(b.dataset.option);if(v===q.a)b.classList.add('correct');if(v===chosen&&chosen!==q.a)b.classList.add('wrong');});if(chosen===q.a){quizScore++;$('quizFeedback').textContent='Correct! '+q.e;$('quizFeedback').style.color='var(--good)';}else{$('quizFeedback').textContent='Not quite. '+q.e;$('quizFeedback').style.color='#e5a35b';}$('nextQuestionBtn').disabled=false;$('quizScore').textContent=`Score: ${quizScore} correct so far`;});
-$('nextQuestionBtn').addEventListener('click',()=>{if(!quizAnswered||quizDone)return;if(quizIndex<quizQuestions.length-1){quizIndex++;quizAnswered=false;renderQuiz();}else{quizDone=true;renderQuiz();$('quizFeedback').textContent='Challenge completed.';$('nextQuestionBtn').disabled=true;$('nextQuestionBtn').textContent='Completed';$('quizScore').textContent=`Final score: ${quizScore}/${quizQuestions.length}`;try{localStorage.setItem('anji_last_quiz',JSON.stringify({score:quizScore,total:quizQuestions.length,date:new Date().toISOString()}));}catch(e){}}});
-$('restartQuizBtn').addEventListener('click',()=>{quizIndex=0;quizScore=0;quizAnswered=false;quizDone=false;renderQuiz();});
+(function initAnjiSuite() {
+  const style = document.createElement("style");
+  style.textContent = `
+    .anjiSuite{margin-top:28px}
+    .anjiGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+    .anjiBox{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:20px;min-width:0}
+    .anjiBox h3{margin:0 0 5px;font-size:17px}
+    .anjiBox p{color:var(--muted);font-size:12px}
+    .anjiBox input,.anjiBox textarea,.anjiBox select{width:100%;padding:11px;margin:7px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font:inherit}
+    .anjiBox textarea{min-height:95px;resize:vertical}
+    .anjiResult{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;font-size:13px;background:var(--panel2);padding:14px;border-radius:12px;margin-top:12px}
+    .anjiPill{display:inline-block;padding:5px 9px;border-radius:30px;background:#8b7cff22;color:var(--cyan);font-size:11px;margin:3px}
+    .anjiMetric{font-size:25px;font-weight:850}
+    .anjiFlash{background:linear-gradient(130deg,#272451,#174253);color:white;padding:22px;border-radius:16px;min-height:120px;display:grid;place-items:center;text-align:center;font-size:17px;cursor:pointer}
+    .anjiActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+    .anjiActions button{margin-top:5px}
+    .anjiFull{grid-column:1/-1}
+    .anjiHidden{display:none}
+    .anjiQuestion{padding:13px;border:1px solid var(--line);border-radius:12px;margin:10px 0;background:var(--panel2)}
+    .anjiQuestion button{display:block;width:100%;text-align:left;margin:6px 0;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);cursor:pointer}
+    .anjiQuestion button.chosen{border-color:var(--accent)}
+    .anjiQuestion button.right{border-color:var(--good);background:#65d6a422}
+    .anjiQuestion button.incorrect{border-color:#e5a35b;background:#e5a35b18}
+    @media(max-width:700px){.anjiGrid{grid-template-columns:1fr}.anjiFull{grid-column:auto}}
+  `;
+  document.head.appendChild(style);
 
-$('filters').addEventListener('click',e=>{const b=e.target.closest('button[data-cat]');if(!b)return;activeCategory=b.dataset.cat;$('filters').querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));renderNews();});
-$('searchInput').addEventListener('input',renderNews);$('refreshBtn').addEventListener('click',e=>{e.preventDefault();loadNews();});
-$('studyModal').addEventListener('click',e=>{if(e.target.id==='studyModal')closeStudy();});$('closeModalBtn').addEventListener('click',closeStudy);
-$('themeBtn').addEventListener('click',()=>document.body.classList.toggle('light'));
-$('menuBtn').addEventListener('click',()=>{const nav=document.querySelector('.navlinks');nav.style.display=nav.style.display==='flex'?'none':'flex';});
-$('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const suite = document.createElement("section");
+  suite.className = "anjiSuite";
+  suite.id = "anjiLearningSuite";
 
-/* Welcome intro stays separate: Install and Share are on the main page only. */
-const anjiIntro=document.getElementById('anjiIntro');
-function enterAnji(){if(!anjiIntro)return;anjiIntro.classList.add('isLeaving');window.setTimeout(()=>{anjiIntro.style.display='none';},800);}
-$('enterAnjiBtn').addEventListener('click',enterAnji);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&anjiIntro&&!anjiIntro.classList.contains('isLeaving'))enterAnji();});
+  suite.innerHTML = `
+    <div class="sectionHead">
+      <div>
+        <div class="eyebrow">YOUR PERSONAL LEARNING SYSTEM</div>
+        <h2>ANJI Learning Centre</h2>
+        <p>Study, practise, revise and track your progress in one place.</p>
+      </div>
+    </div>
 
-/* Install ANJI */
-let deferredInstallPrompt=null;
-window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;});
-$('installAnjiBtn').addEventListener('click',async()=>{if(deferredInstallPrompt){deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;}else{alert('Install option browser lo available ledu. Chrome menu (⋮) open chesi "Install ANJI" or "Add to Home screen" select cheyyi.');}});
-window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;$('installAnjiBtn').textContent='✓ ANJI Installed';});
+    <div class="anjiGrid">
 
-/* Share ANJI */
-$('shareAnjiBtn').addEventListener('click',async()=>{const shareData={title:'ANJI Smart Learning Platform',text:'Learn current affairs and practise for competitive exams with ANJI.',url:location.href};try{if(navigator.share){await navigator.share(shareData);}else if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(location.href);alert('ANJI link copied. Share it with your friends!');}else{window.prompt('Copy your ANJI website link:',location.href);}}catch(error){if(error.name!=='AbortError')window.prompt('Copy your ANJI website link:',location.href);}});
+      <section class="anjiBox">
+        <span class="anjiPill">AI PERSONAL TEACHER</span>
+        <h3>Ask ANJI anything</h3>
+        <p>Ask doubts in any subject. Get step-by-step explanations in English and Telugu script.</p>
+        <select id="anjiSubject">
+          <option>General Knowledge</option>
+          <option>Science</option>
+          <option>Mathematics</option>
+          <option>History</option>
+          <option>Geography</option>
+          <option>Polity</option>
+          <option>Economy</option>
+          <option>Current Affairs</option>
+          <option>Computer Science</option>
+        </select>
+        <textarea id="anjiTeacherQuestion" placeholder="Type your question here..."></textarea>
+        <div class="anjiActions">
+          <button class="primaryBtn" id="anjiAskTeacher">Ask Teacher</button>
+          <button class="iconbtn" id="anjiVoiceInput">🎙 Voice input</button>
+          <button class="iconbtn" id="anjiSpeakAnswer">🔊 Read answer</button>
+        </div>
+        <div id="anjiTeacherResult" class="anjiResult" hidden></div>
+      </section>
 
-renderQuiz();loadNews();
-/* PWA offline app-shell caching */
-if('serviceWorker'in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('ANJI offline support could not start:',error));});}
-</script>
-</body>
-</html>
+      <section class="anjiBox">
+        <span class="anjiPill">ASK FROM PHOTO</span>
+        <h3>Upload a question image</h3>
+        <p>Upload a clear textbook or question image. ANJI will read and explain it.</p>
+        <input type="file" id="anjiQuestionImage" accept="image/png,image/jpeg,image/webp">
+        <textarea id="anjiImageInstruction" placeholder="Optional: Explain this question step by step..."></textarea>
+        <button class="primaryBtn" id="anjiSolveImage">Solve from photo</button>
+        <div id="anjiImageResult" class="anjiResult" hidden></div>
+      </section>
+
+      <section class="anjiBox">
+        <span class="anjiPill">EXAM SIMULATOR</span>
+        <h3>Create a mock test</h3>
+        <p>Generate original practice questions. These are AI practice questions, not claimed PYQs.</p>
+        <select id="anjiMockSubject">
+          <option>General Knowledge</option>
+          <option>Indian Polity</option>
+          <option>Indian History</option>
+          <option>Geography</option>
+          <option>Science and Technology</option>
+          <option>Telangana General Knowledge</option>
+          <option>Current Affairs</option>
+          <option>Economy</option>
+        </select>
+        <select id="anjiMockCount">
+          <option value="10">10 questions</option>
+          <option value="20" selected>20 questions</option>
+          <option value="50">50 questions</option>
+          <option value="100">100 questions</option>
+        </select>
+        <button class="primaryBtn" id="anjiCreateMock">Generate mock test</button>
+        <div id="anjiMockResult"></div>
+      </section>
+
+      <section class="anjiBox">
+        <span class="anjiPill">WEAKNESS DETECTOR</span>
+        <h3>Your learning analysis</h3>
+        <p>Uses your saved quiz and mock-test results on this device.</p>
+        <div class="anjiMetric" id="anjiLearningScore">0%</div>
+        <div id="anjiWeaknessText" class="anjiResult">Complete quizzes and mock tests to build your learning analysis.</div>
+        <button class="iconbtn" id="anjiRefreshProgress">↻ Refresh analysis</button>
+      </section>
+
+      <section class="anjiBox">
+        <span class="anjiPill">SMART STUDY PLANNER</span>
+        <h3>Today's study target</h3>
+        <input id="anjiPlanTopic" placeholder="Topic to study">
+        <input id="anjiPlanMinutes" type="number" min="5" max="600" placeholder="Study time in minutes">
+        <button class="primaryBtn" id="anjiAddPlan">Add target</button>
+        <div id="anjiPlanList" class="anjiResult">No study targets added yet.</div>
+      </section>
+
+      <section class="anjiBox">
+        <span class="anjiPill">FLASHCARDS</span>
+        <h3>Remember important facts</h3>
+        <p>Use these sample cards or add your own revision cards.</p>
+        <div id="anjiFlashCard" class="anjiFlash">Tap Next Card to begin</div>
+        <div class="anjiActions">
+          <button class="primaryBtn" id="anjiNextFlash">Next card →</button>
+          <button class="iconbtn" id="anjiFlipFlash">Show answer</button>
+        </div>
+        <input id="anjiFlashFront" placeholder="Question / front">
+        <input id="anjiFlashBack" placeholder="Answer / back">
+        <button class="iconbtn" id="anjiAddFlash">Add my flashcard</button>
+      </section>
+
+      <section class="anjiBox">
+        <span class="anjiPill">OFFLINE NOTES</span>
+        <h3>My notes and bookmarks</h3>
+        <p>Notes are saved in this browser on this device.</p>
+        <input id="anjiNoteTitle" placeholder="Note title">
+        <textarea id="anjiNoteText" placeholder="Write your study notes..."></textarea>
+        <button class="primaryBtn" id="anjiSaveNote">Save note</button>
+        <div id="anjiNotesList" class="anjiResult">No notes saved yet.</div>
+      </section>
+
+      <section class="anjiBox">
+        <span class="anjiPill">PREVIOUS YEAR PAPERS</span>
+        <h3>Previous papers and solutions</h3>
+        <p>Use authentic question papers and answer keys. Do not treat AI practice questions as previous-year questions.</p>
+        <div class="anjiResult">
+          <b>Paper library</b>
+          <p>Add official PDFs or trusted exam-board links here as they are collected and verified.</p>
+          <p>Each paper should show its exam name, year, source and answer key.</p>
+          <p>ANJI can explain uploaded questions through Ask from Photo.</p>
+        </div>
+      </section>
+
+      <section class="anjiBox anjiFull">
+        <span class="anjiPill">CONCEPT LEARNING LAB</span>
+        <h3>Understand difficult topics visually</h3>
+        <p>Choose a concept to study with a simple visual learning card. This is a starter visual module; AI-generated animation/video production is a later integration.</p>
+        <div class="anjiActions">
+          <button class="filter" data-concept="Photosynthesis">Photosynthesis</button>
+          <button class="filter" data-concept="Solar System">Solar System</button>
+          <button class="filter" data-concept="Electric Current">Electric Current</button>
+          <button class="filter" data-concept="Indian Constitution">Indian Constitution</button>
+        </div>
+        <div id="anjiConceptResult" class="anjiResult">Choose a concept to see its learning summary.</div>
+      </section>
+
+    </div>
+  `;
+
+  const lower = document.querySelector(".lower");
+  if (lower) lower.insertAdjacentElement("afterend", suite);
+  else document.querySelector("main").appendChild(suite);
+
+  const get = (id) => document.getElementById(id);
+  const readStore = (key, fallback = []) => {
+    try {
+      const value = JSON.parse(localStorage.getItem(key) || "null");
+      return value === null ? fallback : value;
+    } catch {
+      return fallback;
+    }
+  };
+  const writeStore = (key, value) => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch {
+      alert("Browser storage is full or unavailable. Please remove some saved items.");
+      return false;
+    }
+  };
+
+  async function postJSON(path, body) {
+    const response = await fetch(API_BASE + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Request failed.");
+    }
+    return data;
+  }
+
+  function setResult(id, text) {
+    const box = get(id);
+    box.hidden = false;
+    box.textContent = text;
+  }
+
+  /* AI PERSONAL TEACHER */
+  get("anjiAskTeacher").addEventListener("click", async () => {
+    const question = get("anjiTeacherQuestion").value.trim();
+    if (!question) return alert("Please enter your question.");
+
+    const btn = get("anjiAskTeacher");
+    btn.disabled = true;
+    btn.textContent = "ANJI is thinking...";
+
+    try {
+      const data = await postJSON("/api/teacher", {
+        subject: get("anjiSubject").value,
+        question
+      });
+      setResult("anjiTeacherResult", data.answer);
+      writeStore("anji_teacher_history", [
+        ...readStore("anji_teacher_history"),
+        { question, answer: data.answer, date: new Date().toISOString() }
+      ].slice(-30));
+    } catch (error) {
+      setResult("anjiTeacherResult", error.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Ask Teacher";
+    }
+  });
+
+  /* BROWSER VOICE INPUT */
+  get("anjiVoiceInput").addEventListener("click", () => {
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      alert("Voice input is not supported in this browser. Try an updated Chrome browser.");
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = "en-IN";
+    recognition.interimResults = false;
+    recognition.onresult = (event) => {
+      get("anjiTeacherQuestion").value =
+        event.results[0][0].transcript;
+    };
+    recognition.onerror = () => alert("Voice input could not be captured. Please try again.");
+    recognition.start();
+  });
+
+  /* READ AI ANSWER ALOUD */
+  get("anjiSpeakAnswer").addEventListener("click", () => {
+    const text = get("anjiTeacherResult").textContent;
+    if (!text) return alert("Ask ANJI Teacher first.");
+
+    if (!("speechSynthesis" in window)) {
+      return alert("Speech playback is not supported in this browser.");
+    }
+
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "en-IN";
+    window.speechSynthesis.speak(utterance);
+  });
+
+  /* PHOTO QUESTION SOLVER */
+  get("anjiSolveImage").addEventListener("click", async () => {
+    const file = get("anjiQuestionImage").files[0];
+    if (!file) return alert("Please select a question image.");
+    if (file.size > 6 * 1024 * 1024) {
+      return alert("Please choose an image smaller than 6 MB.");
+    }
+
+    const btn = get("anjiSolveImage");
+    btn.disabled = true;
+    btn.textContent = "Reading image...";
+
+    try {
+      const image = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      const data = await postJSON("/api/solve-image", {
+        image,
+        question: get("anjiImageInstruction").value
+      });
+
+      setResult("anjiImageResult", data.answer);
+    } catch (error) {
+      setResult("anjiImageResult", error.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Solve from photo";
+    }
+  });
+
+  /* MOCK TEST */
+  let mockState = null;
+
+  function renderMock() {
+    const host = get("anjiMockResult");
+    if (!mockState) return;
+
+    if (mockState.index >= mockState.questions.length) {
+      const percent = Math.round(
+        mockState.score / mockState.questions.length * 100
+      );
+
+      host.innerHTML = `
+        <div class="anjiResult">
+          <h3>Mock test completed</h3>
+          <div class="anjiMetric">${mockState.score}/${mockState.questions.length}</div>
+          <p>Score: ${percent}%</p>
+          <button class="primaryBtn" id="anjiRetryMock">Try another test</button>
+        </div>`;
+
+      writeStore("anji_mock_history", [
+        ...readStore("anji_mock_history"),
+        {
+          subject: mockState.subject,
+          score: mockState.score,
+          total: mockState.questions.length,
+          date: new Date().toISOString()
+        }
+      ].slice(-50));
+
+      updateProgress();
+      get("anjiRetryMock").addEventListener("click", () => {
+        mockState = null;
+        host.innerHTML = "";
+      });
+      return;
+    }
+
+    const q = mockState.questions[mockState.index];
+
+    host.innerHTML = `
+      <div class="anjiQuestion">
+        <p>Question ${mockState.index + 1} of ${mockState.questions.length}</p>
+        <b>${escapeHTML(q.question)}</b>
+        <div id="anjiMockOptions">
+          ${q.options.map((option, index) => `
+            <button data-mock-option="${index}">
+              ${String.fromCharCode(65 + index)}. ${escapeHTML(option)}
+            </button>
+          `).join("")}
+        </div>
+        <p id="anjiMockFeedback"></p>
+        <button class="primaryBtn" id="anjiMockNext" disabled>
+          ${mockState.index === mockState.questions.length - 1 ? "Finish test" : "Next question"}
+        </button>
+      </div>`;
+      
+    let selected = null;
+    let submitted = false;
+
+    host.querySelectorAll("[data-mock-option]").forEach(button => {
+      button.addEventListener("click", () => {
+        if (submitted) return;
+        selected = Number(button.dataset.mockOption);
+        host.querySelectorAll("[data-mock-option]").forEach(b =>
+          b.classList.toggle("chosen", b === button)
+        );
+      });
+    });
+
+    const next = get("anjiMockNext");
+    next.disabled = false;
+    next.textContent = "Submit answer";
+
+    next.addEventListener("click", () => {
+      if (!submitted) {
+        if (selected === null) {
+          alert("Select an answer first.");
+          return;
+        }
+
+        submitted = true;
+        const correct = selected === q.answer;
+        if (correct) mockState.score++;
+
+        host.querySelectorAll("[data-mock-option]").forEach(button => {
+          const value = Number(button.dataset.mockOption);
+          button.disabled = true;
+          if (value === q.answer) button.classList.add("right");
+          if (value === selected && !correct) button.classList.add("incorrect");
+        });
+
+        get("anjiMockFeedback").textContent =
+          (correct ? "Correct! " : "Incorrect. ") +
+          (q.explanation || "");
+
+        next.textContent = mockState.index === mockState.questions.length - 1
+          ? "See result" : "Next question →";
+      } else {
+        mockState.index++;
+        renderMock();
+      }
+    });
+  }
+
+  get("anjiCreateMock").addEventListener("click", async () => {
+    const btn = get("anjiCreateMock");
+    btn.disabled = true;
+    btn.textContent = "Preparing test...";
+
+    try {
+      const subject = get("anjiMockSubject").value;
+      const count = Number(get("anjiMockCount").value);
+
+      const data = await postJSON("/api/mock-test", { subject, count });
+
+      mockState = {
+        subject,
+        questions: data.questions,
+        index: 0,
+        score: 0
+      };
+      renderMock();
+    } catch (error) {
+      get("anjiMockResult").textContent = error.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Generate mock test";
+    }
+  });
+
+  /* STUDY PLANNER */
+  function renderPlans() {
+    const plans = readStore("anji_plans");
+    const host = get("anjiPlanList");
+
+    if (!plans.length) {
+      host.textContent = "No study targets added yet.";
+      return;
+    }
+
+    host.innerHTML = plans.map((p, i) => `
+      <div style="padding:9px;border-bottom:1px solid var(--line)">
+        <label>
+          <input type="checkbox" data-plan-done="${i}" ${p.done ? "checked" : ""}>
+          <b>${escapeHTML(p.topic)}</b>
+        </label>
+        <small>${p.minutes} minutes</small>
+        <button class="iconbtn" data-plan-delete="${i}">Delete</button>
+      </div>
+    `).join("");
+
+    host.querySelectorAll("[data-plan-done]").forEach(box => {
+      box.addEventListener("change", () => {
+        plans[Number(box.dataset.planDone)].done = box.checked;
+        writeStore("anji_plans", plans);
+        renderPlans();
+      });
+    });
+
+    host.querySelectorAll("[data-plan-delete]").forEach(button => {
+      button.addEventListener("click", () => {
+        plans.splice(Number(button.dataset.planDelete), 1);
+        writeStore("anji_plans", plans);
+        renderPlans();
+      });
+    });
+  }
+
+  get("anjiAddPlan").addEventListener("click", () => {
+    const topic = get("anjiPlanTopic").value.trim();
+    const minutes = Number(get("anjiPlanMinutes").value);
+
+    if (!topic || !Number.isFinite(minutes) || minutes < 5 || minutes > 600) {
+      return alert("Enter a topic and study time between 5 and 600 minutes.");
+    }
+
+    const plans = readStore("anji_plans");
+    plans.push({ topic, minutes, done: false });
+    writeStore("anji_plans", plans);
+    get("anjiPlanTopic").value = "";
+    get("anjiPlanMinutes").value = "";
+    renderPlans();
+  });
+
+  /* FLASHCARDS */
+  const defaultCards = [
+    { front: "What is the capital of Telangana?", back: "Hyderabad." },
+    { front: "When did the Constitution of India come into effect?", back: "26 January 1950." },
+    { front: "What is the full form of ISRO?", back: "Indian Space Research Organisation." },
+    { front: "What is the SI unit of electric current?", back: "Ampere." },
+    { front: "Which planet is known as the Red Planet?", back: "Mars." }
+  ];
+
+  let flashcards = readStore("anji_flashcards", defaultCards);
+  let flashIndex = 0;
+  let flashBackVisible = false;
+
+  function renderFlash() {
+    if (!flashcards.length) {
+      get("anjiFlashCard").textContent = "Add a flashcard to begin.";
+      return;
+    }
+
+    const card = flashcards[flashIndex % flashcards.length];
+    get("anjiFlashCard").textContent =
+      flashBackVisible ? card.back : card.front;
+  }
+
+  get("anjiNextFlash").addEventListener("click", () => {
+    if (!flashcards.length) return;
+    flashIndex = (flashIndex + 1) % flashcards.length;
+    flashBackVisible = false;
+    renderFlash();
+  });
+
+  get("anjiFlipFlash").addEventListener("click", () => {
+    flashBackVisible = !flashBackVisible;
+    renderFlash();
+  });
+
+  get("anjiAddFlash").addEventListener("click", () => {
+    const front = get("anjiFlashFront").value.trim();
+    const back = get("anjiFlashBack").value.trim();
+    if (!front || !back) return alert("Enter both question and answer.");
+
+    flashcards.push({ front, back });
+    writeStore("anji_flashcards", flashcards);
+    get("anjiFlashFront").value = "";
+    get("anjiFlashBack").value = "";
+    flashIndex = flashcards.length - 1;
+    flashBackVisible = false;
+    renderFlash();
+  });
+
+  /* OFFLINE NOTES */
+  function renderNotes() {
+    const notes = readStore("anji_notes");
+    const host = get("anjiNotesList");
+
+    if (!notes.length) {
+      host.textContent = "No notes saved yet.";
+      return;
+    }
+
+    host.innerHTML = notes.map((note, index) => `
+      <div style="border-bottom:1px solid var(--line);padding:10px 0">
+        <b>${escapeHTML(note.title)}</b>
+        <p>${escapeHTML(note.text)}</p>
+        <button class="iconbtn" data-note-delete="${index}">Delete</button>
+      </div>
+    `).join("");
+
+    host.querySelectorAll("[data-note-delete]").forEach(button => {
+      button.addEventListener("click", () => {
+        notes.splice(Number(button.dataset.noteDelete), 1);
+        writeStore("anji_notes", notes);
+        renderNotes();
+      });
+    });
+  }
+
+  get("anjiSaveNote").addEventListener("click", () => {
+    const title = get("anjiNoteTitle").value.trim();
+    const text = get("anjiNoteText").value.trim();
+
+    if (!title || !text) return alert("Enter a note title and its content.");
+
+    const notes = readStore("anji_notes");
+    notes.unshift({ title, text, date: new Date().toISOString() });
+
+    if (writeStore("anji_notes", notes)) {
+      get("anjiNoteTitle").value = "";
+      get("anjiNoteText").value = "";
+      renderNotes();
+    }
+  });
+
+  /* LEARNING SCORE AND WEAKNESS SUMMARY */
+  function updateProgress() {
+    const mockHistory = readStore("anji_mock_history");
+    const lastQuiz = readStore("anji_last_quiz", null);
+    const newsQuiz = readStore("anji_last_news_quiz", null);
+
+    const results = [...mockHistory];
+
+    if (lastQuiz) results.push(lastQuiz);
+    if (newsQuiz) results.push(newsQuiz);
+
+    const total = results.reduce((sum, item) => sum + (item.total || 0), 0);
+    const correct = results.reduce((sum, item) => sum + (item.score || 0), 0);
+    const percent = total ? Math.round(correct / total * 100) : 0;
+
+    get("anjiLearningScore").textContent = percent + "%";
+
+    if (!total) {
+      get("anjiWeaknessText").textContent =
+        "Complete a quiz or mock test. Your results will appear here.";
+      return;
+    }
+
+    get("anjiWeaknessText").textContent =
+      `Answered: ${total} questions\n` +
+      `Correct: ${correct}\n` +
+      `Incorrect: ${total - correct}\n` +
+      `Overall accuracy: ${percent}%\n\n` +
+      (percent >= 80
+        ? "Good progress. Keep revising difficult topics."
+        : "Revision recommended. Review explanations and practise more questions.");
+  }
+
+  get("anjiRefreshProgress").addEventListener("click", updateProgress);
+
+  /* VISUAL CONCEPT LEARNING CARDS */
+  const concepts = {
+    "Photosynthesis":
+      "Plants use sunlight, water and carbon dioxide to make glucose and release oxygen. Key idea: light energy is converted into chemical energy.",
+    "Solar System":
+      "The Solar System includes the Sun, eight planets, their moons and smaller bodies. The planets orbit the Sun due to gravity.",
+    "Electric Current":
+      "Electric current is the rate of flow of electric charge. Its SI unit is ampere. A closed circuit is needed for continuous current.",
+    "Indian Constitution":
+      "The Constitution is the supreme law of India. It sets out the structure of government, powers of institutions and citizens' rights and duties."
+  };
+
+  suite.querySelectorAll("[data-concept]").forEach(button => {
+    button.addEventListener("click", () => {
+      const topic = button.dataset.concept;
+      get("anjiConceptResult").textContent =
+        topic + "\n\n" + concepts[topic];
+    });
+  });
+
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[char]));
+  }
+
+  renderPlans();
+  renderFlash();
+  renderNotes();
+  updateProgress();
+
+  /* Keep the dashboard state refreshed when quiz results are saved. */
+  window.addEventListener("storage", updateProgress);
+
+})();
