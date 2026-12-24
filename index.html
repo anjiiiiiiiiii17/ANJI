@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0b1020">
+<meta name="description" content="ANJI Smart Learning Platform — current affairs, AI study and exam practice.">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>ANJI — Smart Learning Platform</title>
 <style>
 :root{--bg:#0b1020;--panel:#121a2d;--panel2:#18233b;--text:#eef3ff;--muted:#9ba9c4;--line:#ffffff14;--accent:#8b7cff;--cyan:#52d6d0;--good:#65d6a4;--shadow:0 18px 50px #0003}
@@ -163,6 +170,14 @@ document.getElementById('enterAnjiBtn')?.addEventListener('click',enterAnji);
 document.addEventListener('keydown',e=>{if(e.key==='Escape' && anjiIntro && !anjiIntro.classList.contains('isLeaving'))enterAnji();});
 
 renderQuiz();renderVideos();loadNews();
+
+/* ANJI PWA: enable installability and offline app-shell caching */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .catch(error => console.warn('ANJI offline support could not start:', error));
+  });
+}
 </script>
 </body>
 </html>
