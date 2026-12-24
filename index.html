@@ -116,7 +116,7 @@
  <p class="small" style="margin-top:12px">PYQ label means the question has been checked against an exam paper/source. AI-generated practice questions are always labelled separately.</p>
 </section>
 <div class="lower">
-<section class="panel" id="practice"><div class="eyebrow">DAILY CHALLENGE</div><h3>30-question knowledge check</h3><p class="sub" id="quizProgress">Question 1 of 30</p><div id="quizQuestion" class="quizQ"></div><div id="quizOptions"></div><div id="quizFeedback" class="feedback"></div><div class="actions"><button class="primary" id="nextQuestion" disabled>Next question →</button><button class="btn" id="restartQuiz">↻ Restart</button></div><p class="small" id="quizScore"></p></section>
+<section class="panel" id="practice"><div class="eyebrow">DAILY CHALLENGE</div><h3>100-question daily knowledge check</h3><p class="sub" id="quizProgress">Preparing today's practice set…</p><p class="small">Daily AI-generated practice · Not verified previous-year questions.</p><div id="quizQuestion" class="quizQ"></div><div id="quizOptions"></div><div id="quizFeedback" class="feedback"></div><div class="actions"><button class="primary" id="nextQuestion" disabled>Next question →</button><button class="btn" id="restartQuiz">↻ Restart</button></div><p class="small" id="quizScore"></p></section>
 <section class="panel"><div class="eyebrow">MY PROGRESS</div><h3>Learning summary</h3><p class="sub">Scores recorded on this browser.</p><div class="stats"><div><b id="progressQuiz">—</b><small>Latest quiz</small></div><div><b id="progressMock">—</b><small>Latest mock</small></div></div><div id="progressDetails" class="result">Complete a quiz to see your progress.</div><p class="small">Progress is stored locally on this device; it is not synced across devices.</p></section>
 </div>
 </main>
@@ -192,7 +192,44 @@ async function post(path,body){let r=await fetch(API+path,{method:'POST',headers
 
 $('imageBtn').onclick=async()=>{let f=$('imageFile').files[0];if(!f)return alert('Choose an image first.');if(f.size>5*1024*1024)return alert('Choose an image smaller than 5 MB.');let reader=new FileReader();reader.onload=async()=>{ $('imageResult').innerHTML='<div class="result">Reading image…</div>';try{let d=await post('/api/solve-image',{image:reader.result,question:$('imageQuestion').value});$('imageResult').innerHTML=`<div class="result">${esc(d.answer)}</div>`}catch(e){$('imageResult').innerHTML=`<div class="result">${esc(e.message)}</div>`}};reader.readAsDataURL(f)}
 $('mockBtn').onclick=async()=>{let topic=$('mockTopic').value.trim()||'General Knowledge',count=Number($('mockCount').value);$('mockResult').innerHTML='<div class="result">Generating practice questions…</div>';try{let d=await post('/api/mock-test',{topic,count,difficulty:$('mockDifficulty').value,exam:'Indian competitive exams'});mockData=d;mockIndex=0;mockAnswers=[];renderMock()}catch(e){$('mockResult').innerHTML=`<div class="result">${esc(e.message)}</div>`}}
-function renderMock(){let d=mockData,q=d.questions[mockIndex];$('mockResult').innerHTML=`<div class="result"><b>${esc(d.title)} · Question ${mockIndex+1}/${d.questions.length}</b><p>${esc(q.question)}</p>${q.options.map((o,j)=>`<button class="option" data-mock="${j}">${'ABCD'[j]}. ${esc(o)}</button>`).join('')}<p id="mockFeedback" class="feedback"></p><button class="primary" id="mockSubmit" disabled>Submit answer</button></div>`;let chosen=-1,submitted=false;document.querySelectorAll('[data-mock]').forEach(b=>b.onclick=()=>{if(submitted)return;chosen=Number(b.dataset.mock);document.querySelectorAll('[data-mock]').forEach(x=>x.classList.toggle('selected',x===b));$('mockSubmit').disabled=false});$('mockSubmit').onclick=()=>{if(!submitted){submitted=true;let correct=chosen===q.answer;mockAnswers[mockIndex]=correct;document.querySelectorAll('[data-mock]').forEach((b,j)=>{b.disabled=true;if(j===q.answer)b.classList.add('correct');if(j===chosen&&!correct)b.classList.add('wrong')});$('mockFeedback').textContent=(correct?'Correct. ':'Incorrect. ')+q.explanation;$('mockSubmit').textContent=mockIndex===d.questions.length-1?'Finish test':'Next question →'}else{if(mockIndex<d.questions.length-1){mockIndex++;renderMock()}else{let score=mockAnswers.filter(Boolean).length;writeStore('anji_last_mock',{score,total:d.questions.length,date:new Date().toISOString()});$('mockResult').innerHTML=`<div class="result"><h3>Test complete</h3><b>${score}/${d.questions.length}</b><p>These were AI-generated practice questions, not verified PYQs.</p></div>`;updateProgress()}}}}
+function renderMock(){
+ let d=mockData,q=d.questions[mockIndex];
+ const opts=Array.isArray(q.options)
+   ? q.options.map((v,j)=>[['A','B','C','D'][j],v])
+   : Object.entries(q.options||{}).sort((a,b)=>'ABCD'.indexOf(a[0])-'ABCD'.indexOf(b[0]));
+ const answerLetter=typeof q.answer==='number'?'ABCD'[q.answer]:String(q.answer||'').toUpperCase();
+ const answerIndex='ABCD'.indexOf(answerLetter);
+ $('mockResult').innerHTML=`<div class="result"><b>${esc(d.title)} · Question ${mockIndex+1}/${d.questions.length}</b><p>${esc(q.question)}</p>${opts.map(([k,o])=>`<button class="option" data-mock="${'ABCD'.indexOf(k)}">${esc(k)}. ${esc(o)}</button>`).join('')}<p id="mockFeedback" class="feedback"></p><button class="primary" id="mockSubmit" disabled>Submit answer</button></div>`;
+ let chosen=-1,submitted=false;
+ document.querySelectorAll('[data-mock]').forEach(b=>b.onclick=()=>{
+   if(submitted)return;
+   chosen=Number(b.dataset.mock);
+   document.querySelectorAll('[data-mock]').forEach(x=>x.classList.toggle('selected',x===b));
+   $('mockSubmit').disabled=false;
+ });
+ $('mockSubmit').onclick=()=>{
+   if(!submitted){
+     submitted=true;
+     const correct=chosen===answerIndex;
+     mockAnswers[mockIndex]=correct;
+     document.querySelectorAll('[data-mock]').forEach(b=>{
+       b.disabled=true;
+       const j=Number(b.dataset.mock);
+       if(j===answerIndex)b.classList.add('correct');
+       if(j===chosen&&!correct)b.classList.add('wrong');
+     });
+     $('mockFeedback').textContent=(correct?'Correct. ':'Incorrect. ')+(q.explanation||'');
+     $('mockSubmit').textContent=mockIndex===d.questions.length-1?'Finish test':'Next question →';
+   }else if(mockIndex<d.questions.length-1){
+     mockIndex++;renderMock();
+   }else{
+     const score=mockAnswers.filter(Boolean).length;
+     writeStore('anji_last_mock',{score,total:d.questions.length,date:new Date().toISOString()});
+     $('mockResult').innerHTML=`<div class="result"><h3>Test complete</h3><b>${score}/${d.questions.length}</b><p>These were AI-generated practice questions, not verified PYQs.</p></div>`;
+     updateProgress();
+   }
+ };
+}
 $('addFlash').onclick=()=>{let q=$('flashQ').value.trim(),a=$('flashA').value.trim();if(!q||!a)return alert('Enter both question and answer.');let cards=readStore('anji_flashcards',[]);cards.push({q,a});writeStore('anji_flashcards',cards);$('flashQ').value='';$('flashA').value='';renderFlash()}
 function renderFlash(){let a=readStore('anji_flashcards',[]);$('flashList').innerHTML=a.length?a.map((x,i)=>`<details><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p><button class="btn" onclick="deleteFlash(${i})">Delete</button></details>`).join(''):'No flashcards yet.'}function deleteFlash(i){let a=readStore('anji_flashcards',[]);a.splice(i,1);writeStore('anji_flashcards',a);renderFlash()}
 $('saveNote').onclick=()=>{let t=$('noteText').value.trim();if(!t)return;let a=readStore('anji_notes',[]);a.unshift({text:t,date:new Date().toLocaleString()});writeStore('anji_notes',a);$('noteText').value='';renderNotes()}
@@ -202,7 +239,7 @@ function renderPlan(){let a=readStore('anji_plan',[]);$('planList').innerHTML=a.
 $('voiceBtn').onclick=()=>{let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$('voiceResult').textContent='Voice recognition is not supported in this browser. Try a supported Chrome browser.';return}let rec=new SR();rec.lang='en-IN';rec.onresult=e=>{let t=e.results[0][0].transcript;$('voiceResult').textContent=t;$('teacherPrompt').value=t;openTeacher()};rec.onerror=e=>$('voiceResult').textContent='Voice input error: '+e.error;rec.start();$('voiceResult').textContent='Listening…'}
 $('speakBtn').onclick=()=>{if(!('speechSynthesis'in window))return alert('Text-to-speech is not supported.');speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance($('speakText').value))};$('stopSpeak').onclick=()=>speechSynthesis.cancel();
 function updateProgress(){let q=readStore('anji_last_quiz',null),m=readStore('anji_last_mock',null);$('progressQuiz').textContent=q?`${q.score}/${q.total}`:'—';$('progressMock').textContent=m?`${m.score}/${m.total}`:'—';$('progressDetails').textContent=`Latest general quiz: ${q?`${q.score} out of ${q.total}`:'Not completed'}\nLatest mock test: ${m?`${m.score} out of ${m.total}`:'Not completed'}`}
-const questions=[
+let questions=[
 ['Which organisation leads India’s space programme?',['DRDO','ISRO','BARC','CSIR'],1,'ISRO is India’s national space agency.'],
 ['What is the capital of Telangana?',['Warangal','Hyderabad','Nizamabad','Karimnagar'],1,'Hyderabad is Telangana’s capital.'],
 ['Largest planet in our solar system?',['Earth','Jupiter','Mars','Venus'],1,'Jupiter is the largest planet.'],
@@ -234,6 +271,42 @@ const questions=[
 ['Which movement began in 1942?',['Non-Cooperation','Civil Disobedience','Quit India','Swadeshi'],2,'Quit India Movement began in August 1942.'],
 ['Main function of the heart?',['Digest food','Pump blood','Filter air','Control balance'],1,'The heart pumps blood through the body.']
 ];
+
+// One AI-generated 100-question practice set per day, cached on this device.
+// The built-in questions remain available if the AI service is temporarily unavailable.
+async function loadDailyQuiz(){
+ const todayKey=new Date().toISOString().slice(0,10);
+ const cacheKey='anji_daily_quiz_'+todayKey;
+ try{
+   const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');
+   if(Array.isArray(cached)&&cached.length===100){
+     questions=cached;qi=0;score=0;answered=false;done=false;
+     $('quizProgress').textContent='Question 1 of 100 · Daily AI practice';
+     renderQuiz();return;
+   }
+ }catch(e){}
+ $('quizProgress').textContent='Generating today\'s 100-question practice set…';
+ try{
+   const response=await fetch(API+'/api/daily-quiz',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});
+   const data=await response.json();
+   if(!response.ok||!data.success||!Array.isArray(data.questions)||data.questions.length!==100)throw Error(data.error||'Daily quiz unavailable');
+   const mapped=data.questions.map(q=>{
+     const opts=Array.isArray(q.options)?q.options:Object.entries(q.options||{}).sort((a,b)=>'ABCD'.indexOf(a[0])-'ABCD'.indexOf(b[0])).map(x=>x[1]);
+     const answer=typeof q.answer==='number'?q.answer:'ABCD'.indexOf(String(q.answer||'').toUpperCase());
+     if(!q.question||opts.length!==4||answer<0||answer>3)throw Error('Invalid question in daily quiz');
+     return [q.question,opts,answer,q.explanation||''];
+   });
+   questions=mapped;
+   try{localStorage.setItem(cacheKey,JSON.stringify(mapped));}catch(e){}
+   qi=0;score=0;answered=false;done=false;
+   $('quizProgress').textContent='Question 1 of 100 · Daily AI practice';
+   renderQuiz();
+ }catch(error){
+   $('quizProgress').textContent='Daily AI quiz unavailable — using the built-in practice set ('+questions.length+' questions).';
+   renderQuiz();
+ }
+}
+
 let qi=0,score=0,answered=false,done=false;
 function renderQuiz(){let q=questions[qi];$('quizProgress').textContent=done?'Challenge completed':`Question ${qi+1} of ${questions.length}`;$('quizQuestion').textContent=done?`Your result: ${score}/${questions.length}`:q[0];$('quizOptions').innerHTML=done?`<p class="result">You scored ${Math.round(score/questions.length*100)}%. Keep practising and revising.</p>`:q[1].map((v,i)=>`<button class="option" data-q="${i}">${'ABCD'[i]}. ${esc(v)}</button>`).join('');$('quizFeedback').textContent='';$('nextQuestion').disabled=true;$('nextQuestion').textContent=qi===questions.length-1?'See result →':'Next question →';$('quizScore').textContent=`Score: ${score}`}
 $('quizOptions').onclick=e=>{let b=e.target.closest('[data-q]');if(!b||answered||done)return;answered=true;let q=questions[qi],pick=Number(b.dataset.q);document.querySelectorAll('[data-q]').forEach(x=>{x.disabled=true;let j=Number(x.dataset.q);if(j===q[2])x.classList.add('correct');if(j===pick&&j!==q[2])x.classList.add('wrong')});if(pick===q[2]){score++;$('quizFeedback').style.color='var(--good)';$('quizFeedback').textContent='Correct! '+q[3]}else{$('quizFeedback').style.color='#e5a35b';$('quizFeedback').textContent='Not quite. '+q[3]}$('nextQuestion').disabled=false;$('quizScore').textContent=`Score: ${score}`}
@@ -250,7 +323,7 @@ document.getElementById('enterAnjiBtn')?.addEventListener('click',enterAnji);
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && anjiIntro && !anjiIntro.classList.contains('isLeaving')) enterAnji();
 });
-renderQuiz();renderFlash();renderNotes();renderPlan();updateProgress();loadNews();loadPyqs();
+renderQuiz();loadDailyQuiz();renderFlash();renderNotes();renderPlan();updateProgress();loadNews();loadPyqs();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
 </body></html>
