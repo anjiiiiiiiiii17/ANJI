@@ -25,7 +25,7 @@ const ai = GEMINI_API_KEY
   : null;
 
 // ========================================
-// ANJI GLOBAL NEWS FEEDS
+// GLOBAL CURRENT AFFAIRS NEWS FEEDS
 // ========================================
 
 const feeds = [
@@ -72,14 +72,12 @@ let newsCacheTime = 0;
 
 // ========================================
 // VERIFIED PYQ QUESTION BANK
+// Add only questions verified from real papers.
 // ========================================
-
-// Add only verified previous-year questions here.
-// Do not add AI-generated questions as PYQs.
 
 const PYQ_BANK = [];
 
-// Example format for adding verified questions later:
+// Example format:
 //
 // {
 //   id: "SSC-2024-001",
@@ -87,7 +85,7 @@ const PYQ_BANK = [];
 //   examCode: "ssc-cgl",
 //   year: 2024,
 //   subject: "General Knowledge",
-//   question: "Your verified question here",
+//   question: "Verified question here",
 //   options: {
 //     A: "Option A",
 //     B: "Option B",
@@ -95,18 +93,18 @@ const PYQ_BANK = [];
 //     D: "Option D"
 //   },
 //   answer: "A",
-//   explanation: "Verified explanation",
+//   explanation: "Explanation",
 //   source: "Official question paper"
 // }
 
 // ========================================
-// GEMINI AI FUNCTIONS
+// GEMINI AI HELPERS
 // ========================================
 
 async function askGemini(prompt) {
   if (!ai) {
     throw new Error(
-      "Gemini API key is not configured in Render."
+      "Gemini API key is not configured in Render Environment Variables."
     );
   }
 
@@ -115,7 +113,7 @@ async function askGemini(prompt) {
     contents: prompt
   });
 
-  return response.text || "No answer generated.";
+  return response.text || "";
 }
 
 async function askGeminiWithImage(prompt, imageData) {
@@ -125,8 +123,12 @@ async function askGeminiWithImage(prompt, imageData) {
     );
   }
 
+  if (typeof imageData !== "string") {
+    throw new Error("Please upload an image.");
+  }
+
   const match = imageData.match(
-    /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/
+    /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/
   );
 
   if (!match) {
@@ -149,6 +151,160 @@ async function askGeminiWithImage(prompt, imageData) {
   });
 
   return response.text || "No solution generated.";
+}
+
+// ========================================
+// JSON RESPONSE PARSER
+// ========================================
+
+function parseJsonResponse(raw) {
+  if (!raw) {
+    throw new Error("The AI returned an empty response.");
+  }
+
+  let cleaned = String(raw)
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
+
+  try {
+    return JSON.parse(cleaned);
+  } catch (_) {
+    const first = cleaned.indexOf("{");
+    const last = cleaned.lastIndexOf("}");
+
+    if (first < 0 || last <= first) {
+      throw new Error(
+        "AI response was not valid JSON. Please try again."
+      );
+    }
+
+    return JSON.parse(
+      cleaned.slice(first, last + 1)
+    );
+  }
+}
+
+// ========================================
+// NORMALISE MCQ QUESTIONS
+// ========================================
+
+function normaliseQuestions(input, requiredCount) {
+  if (!Array.isArray(input)) {
+    throw new Error("AI response has no question list.");
+  }
+
+  const questions = input.map((q) => {
+    const options = Array.isArray(q.options)
+      ? q.options
+      : ["A", "B", "C", "D"].map(
+          key => q.options && q.options[key]
+        );
+
+    const answer = typeof q.answer === "number"
+      ? "ABCD"[q.answer]
+      : String(q.answer || "")
+          .trim()
+          .toUpperCase();
+
+    if (
+      !q.question ||
+      options.length !== 4 ||
+      options.some(
+        option =>
+          typeof option !== "string" ||
+          !option.trim()
+      ) ||
+      !["A", "B", "C", "D"].includes(answer)
+    ) {
+      return null;
+    }
+
+    return {
+      question: String(q.question).trim(),
+      options: {
+        A: String(options[0]).trim(),
+        B: String(options[1]).trim(),
+        C: String(options[2]).trim(),
+        D: String(options[3]).trim()
+      },
+      answer,
+      explanation: String(
+        q.explanation || ""
+      ).trim()
+    };
+  }).filter(Boolean);
+
+  if (questions.length !== requiredCount) {
+    throw new Error(
+      `AI returned ${questions.length} valid questions; ${requiredCount} required. Please try again.`
+    );
+  }
+
+  return questions;
+}
+
+// ========================================
+// AI PRACTICE QUESTION GENERATOR
+// ========================================
+
+async function generatePracticeQuestions({
+  topic,
+  subject,
+  count,
+  difficulty
+}) {
+  const prompt = `
+You are ANJI, an accurate teacher for Indian competitive exams.
+
+Create exactly ${count} original AI-generated practice MCQs.
+
+Topic: ${topic || "General Knowledge"}
+Subject: ${subject || "General Studies"}
+Difficulty: ${difficulty || "Mixed"}
+
+Return ONLY valid JSON:
+
+{
+  "title": "ANJI Practice Test",
+  "questions": [
+    {
+      "question": "Question text",
+      "options": {
+        "A": "Option A",
+        "B": "Option B",
+        "C": "Option C",
+        "D": "Option D"
+      },
+      "answer": "A",
+      "explanation": "Short factual explanation"
+    }
+  ]
+}
+
+Rules:
+- Exactly ${count} different questions.
+- Four options per question.
+- Exactly one correct answer.
+- Answer must be A, B, C or D.
+- Avoid duplicate questions.
+- Keep facts accurate.
+- Do not invent dates or statistics.
+- These are AI-generated practice questions.
+- They are NOT verified previous-year questions.
+`;
+
+  const raw = await askGemini(prompt);
+  const parsed = parseJsonResponse(raw);
+
+  return {
+    title: parsed.title || "ANJI Practice Test",
+    questions: normaliseQuestions(
+      parsed.questions,
+      count
+    )
+  };
 }
 
 // ========================================
@@ -217,23 +373,103 @@ async function getNews() {
     .filter((item) => {
       const key = item.link || item.title;
 
-      if (seen.has(key)) {
-        return false;
-      }
+      if (seen.has(key)) return false;
 
       seen.add(key);
       return true;
     })
-    .sort(
-      (a, b) =>
-        new Date(b.publishedAt || 0) -
-        new Date(a.publishedAt || 0)
-    )
+    .sort((a, b) => {
+      const da =
+        Date.parse(a.publishedAt || "") || 0;
+
+      const db =
+        Date.parse(b.publishedAt || "") || 0;
+
+      return db - da;
+    })
     .slice(0, 120);
 
   newsCacheTime = Date.now();
 
   return newsCache;
+}
+
+// ========================================
+// DAILY 100 QUESTION QUIZ
+// ========================================
+
+let dailyQuizDate = "";
+let dailyQuizCache = null;
+let dailyQuizPromise = null;
+
+function indiaDateKey() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(new Date());
+}
+
+async function getDailyQuiz() {
+  const today = indiaDateKey();
+
+  if (
+    dailyQuizDate === today &&
+    dailyQuizCache
+  ) {
+    return dailyQuizCache;
+  }
+
+  if (dailyQuizPromise) {
+    return dailyQuizPromise;
+  }
+
+  dailyQuizPromise = (async () => {
+    const all = [];
+
+    const topics = [
+      "Indian Polity, Constitution and Governance",
+      "Indian History, Geography and Telangana GK",
+      "Science, Environment, Space and Technology",
+      "Economy, Government Schemes, International Affairs and Sports"
+    ];
+
+    for (let i = 0; i < 4; i++) {
+      const batch = await generatePracticeQuestions({
+        topic:
+          `Daily mixed competitive exam practice: ${topics[i]}`,
+        subject: "General Studies and Current Affairs",
+        count: 25,
+        difficulty: "Mixed"
+      });
+
+      all.push(...batch.questions);
+    }
+
+    if (all.length !== 100) {
+      throw new Error(
+        "Could not prepare all 100 daily questions."
+      );
+    }
+
+    dailyQuizDate = today;
+
+    dailyQuizCache = {
+      title: `ANJI Daily Challenge — ${today}`,
+      questions: all,
+      type: "AI-generated practice — not verified PYQs",
+      date: today
+    };
+
+    return dailyQuizCache;
+  })();
+
+  try {
+    return await dailyQuizPromise;
+  } finally {
+    dailyQuizPromise = null;
+  }
 }
 
 // ========================================
@@ -254,11 +490,11 @@ app.get("/health", (req, res) => {
   res.json({
     service: "ANJI News API",
     status: "running",
-
     geminiConfigured: Boolean(GEMINI_API_KEY),
+    model: MODEL,
 
     newsCategories: feeds.map(
-      (feed) => feed.category
+      feed => feed.category
     ),
 
     endpoints: [
@@ -267,6 +503,7 @@ app.get("/health", (req, res) => {
       "/api/teacher",
       "/api/solve-image",
       "/api/mock-test",
+      "/api/daily-quiz",
       "/api/pyqs"
     ]
   });
@@ -300,7 +537,7 @@ app.get("/api/news", async (req, res) => {
 });
 
 // ========================================
-// IN-APP PREVIOUS YEAR QUESTIONS API
+// VERIFIED PYQ API
 // ========================================
 
 app.get("/api/pyqs", (req, res) => {
@@ -322,19 +559,27 @@ app.get("/api/pyqs", (req, res) => {
 
   const questions = PYQ_BANK.filter((q) => {
     return (
-      (exam === "all" ||
-        String(q.examCode || "").toLowerCase() === exam) &&
+      (
+        exam === "all" ||
+        String(q.examCode || "").toLowerCase() === exam
+      ) &&
 
-      (year === "all" ||
-        String(q.year) === year) &&
+      (
+        year === "all" ||
+        String(q.year) === year
+      ) &&
 
-      (subject === "all" ||
-        String(q.subject || "").toLowerCase() === subject) &&
+      (
+        subject === "all" ||
+        String(q.subject || "").toLowerCase() === subject
+      ) &&
 
-      (!search ||
+      (
+        !search ||
         `${q.question} ${q.subject} ${q.exam} ${q.explanation || ""}`
           .toLowerCase()
-          .includes(search))
+          .includes(search)
+      )
     );
   });
 
@@ -346,19 +591,21 @@ app.get("/api/pyqs", (req, res) => {
 
     availableExams: [
       ...new Set(
-        PYQ_BANK.map((q) => q.examCode)
+        PYQ_BANK
+          .map(q => q.examCode)
+          .filter(Boolean)
       )
     ],
 
     availableYears: [
       ...new Set(
-        PYQ_BANK.map((q) => String(q.year))
+        PYQ_BANK.map(q => String(q.year))
       )
     ].sort().reverse(),
 
     message: questions.length
       ? "Verified previous-year questions."
-      : "No verified PYQs are loaded for these filters yet. Use the separate practice-test option for AI-generated practice questions."
+      : "No verified PYQs are loaded yet. Use AI practice tests separately."
   });
 });
 
@@ -375,9 +622,9 @@ app.post("/api/study", async (req, res) => {
       source,
       publishedAt,
       url
-    } = req.body;
+    } = req.body || {};
 
-    if (!title) {
+    if (!title || typeof title !== "string") {
       return res.status(400).json({
         success: false,
         error: "News title is required."
@@ -387,13 +634,13 @@ app.post("/api/study", async (req, res) => {
     const prompt = `
 You are ANJI, an expert Indian competitive-exam teacher.
 
-Prepare a detailed, accurate, exam-oriented study lesson.
+Prepare a detailed, accurate, exam-oriented lesson.
 
 NEWS TITLE: ${title}
-SUMMARY: ${summary || description || ""}
+RSS SUMMARY: ${summary || description || ""}
 SOURCE: ${source || ""}
 DATE: ${publishedAt || ""}
-URL: ${url || ""}
+ARTICLE URL: ${url || ""}
 
 Use these exact sections:
 
@@ -401,7 +648,7 @@ Use these exact sections:
 Explain in simple English.
 
 2. తెలుగు వివరణ
-Explain in natural Telugu script.
+Explain naturally in Telugu script.
 Do NOT use Roman Telugu.
 
 3. IMPORTANT EXAM POINTS
@@ -423,7 +670,7 @@ Otherwise say:
 
 7. INTERACTIVE QUIZ QUESTIONS
 Create exactly 5 MCQs.
-Each must have options A, B, C and D.
+Each must have A, B, C and D options.
 Give the correct answer and explanation.
 
 8. QUICK REVISION
@@ -434,7 +681,9 @@ List important terms and meanings.
 
 Keep the lesson detailed and factual.
 Use SSC, UPSC, RRB and state exam standards.
-Clearly distinguish verified facts from uncertainty.
+Clearly distinguish facts from uncertainty.
+Do not claim to have read the full article
+if only an RSS summary was supplied.
 `;
 
     const study = await askGemini(prompt);
@@ -450,7 +699,7 @@ Clearly distinguish verified facts from uncertainty.
 
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message || "Study generation failed."
     });
   }
 });
@@ -465,9 +714,9 @@ app.post("/api/teacher", async (req, res) => {
       question,
       subject,
       level
-    } = req.body;
+    } = req.body || {};
 
-    if (!question) {
+    if (!question || typeof question !== "string") {
       return res.status(400).json({
         success: false,
         error: "Please enter a question."
@@ -507,7 +756,7 @@ Never invent facts.
 
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message || "Teacher request failed."
     });
   }
 });
@@ -521,7 +770,7 @@ app.post("/api/solve-image", async (req, res) => {
     const {
       image,
       question
-    } = req.body;
+    } = req.body || {};
 
     if (!image) {
       return res.status(400).json({
@@ -534,7 +783,8 @@ app.post("/api/solve-image", async (req, res) => {
       `
 Solve or explain the question in this image.
 
-${question || ""}
+Additional question:
+${question || "None"}
 
 Give:
 
@@ -558,13 +808,14 @@ If the image is unclear, say so instead of guessing.
 
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message || "Image solving failed."
     });
   }
 });
 
 // ========================================
 // AI MOCK TEST API
+// Supports 1 to 100 questions
 // ========================================
 
 app.post("/api/mock-test", async (req, res) => {
@@ -574,82 +825,32 @@ app.post("/api/mock-test", async (req, res) => {
       subject,
       count,
       difficulty
-    } = req.body;
+    } = req.body || {};
+
+    const requested = Number(count);
 
     const numberOfQuestions = Math.min(
       100,
-      Math.max(1, Number(count) || 10)
+      Math.max(
+        1,
+        Number.isFinite(requested)
+          ? Math.floor(requested)
+          : 10
+      )
     );
 
-    const prompt = `
-Create exactly ${numberOfQuestions}
-original AI-generated practice MCQs.
-
-Topic: ${topic || "General Knowledge"}
-Subject: ${subject || "General Studies"}
-Difficulty: ${difficulty || "Mixed"}
-
-Return ONLY valid JSON:
-
-{
-  "title": "ANJI Practice Test",
-  "questions": [
-    {
-      "question": "Question text",
-      "options": {
-        "A": "Option A",
-        "B": "Option B",
-        "C": "Option C",
-        "D": "Option D"
-      },
-      "answer": "A",
-      "explanation": "Short explanation"
-    }
-  ]
-}
-
-Rules:
-- Exactly ${numberOfQuestions} questions.
-- Four options per question.
-- One correct answer.
-- Accurate explanations.
-- These are AI-generated practice questions.
-- They are NOT verified previous-year questions.
-`;
-
-    const raw = await askGemini(prompt);
-
-    const cleaned = raw
-      .replace(/```json|```/g, "")
-      .trim();
-
-    const parsed = JSON.parse(cleaned);
-
-    if (!Array.isArray(parsed.questions)) {
-      throw new Error(
-        "Invalid mock test response."
-      );
-    }
-
-    const questions = parsed.questions
-      .slice(0, numberOfQuestions)
-      .filter((q) =>
-        q.question &&
-        q.options &&
-        ["A", "B", "C", "D"].includes(q.answer)
-      );
+    const test = await generatePracticeQuestions({
+      topic: topic || "General Knowledge",
+      subject: subject || "General Studies",
+      count: numberOfQuestions,
+      difficulty: difficulty || "Mixed"
+    });
 
     res.json({
       success: true,
-
-      title:
-        parsed.title ||
-        "ANJI Practice Mock Test",
-
-      questions,
-
-      type:
-        "AI-generated practice questions — not verified PYQs"
+      title: test.title,
+      questions: test.questions,
+      type: "AI-generated practice questions — not verified PYQs"
     });
 
   } catch (error) {
@@ -657,7 +858,30 @@ Rules:
 
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message || "Mock test generation failed."
+    });
+  }
+});
+
+// ========================================
+// DAILY 100 QUESTION QUIZ API
+// ========================================
+
+app.post("/api/daily-quiz", async (req, res) => {
+  try {
+    const quiz = await getDailyQuiz();
+
+    res.json({
+      success: true,
+      ...quiz
+    });
+
+  } catch (error) {
+    console.error("Daily quiz error:", error);
+
+    res.status(500).json({
+      success: false,
+      error: error.message || "Daily quiz generation failed."
     });
   }
 });
