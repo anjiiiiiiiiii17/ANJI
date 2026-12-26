@@ -157,7 +157,31 @@ $('dateFilters').onclick=e=>{let b=e.target.closest('[data-days]');if(!b)return;
 $('searchInput').oninput=renderNews;$('refreshBtn').onclick=loadNews;
 $('newsPrev').onclick=()=> $('newsGrid').scrollBy({left:-$('newsGrid').clientWidth*.85,behavior:'smooth'});
 $('newsNext').onclick=()=> $('newsGrid').scrollBy({left:$('newsGrid').clientWidth*.85,behavior:'smooth'});
-function renderNews(){let q=$('searchInput').value.toLowerCase(),cutoff=newsDays?Date.now()-newsDays*86400000:0;let list=news.filter(n=>{let dt=n.publishedAt?new Date(n.publishedAt).getTime():0;return (category==='All'||n.category===category)&&(!cutoff||!dt||dt>=cutoff)&&`${n.title} ${n.summary} ${n.source}`.toLowerCase().includes(q)});$('newsCount').textContent=list.length;$('newsGrid').innerHTML=list.length?list.slice(0,60).map(n=>{let i=news.indexOf(n);return `<article class="card news"><div class="meta"><span class="cat">${esc(n.category)}</span><span>${esc(n.publishedAt?new Date(n.publishedAt).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'Recent')}</span></div><h3>${esc(n.title)}</h3><p>${esc((n.summary||'Summary unavailable').slice(0,180))}</p><div class="meta"><span>${esc(n.source||'News source')}</span></div><div class="actions" style="margin-top:auto"><button class="filter" onclick="openStudy(${i})">✨ Understand</button><button class="filter" onclick="readNews(${i})">Read on ANJI</button><button class="filter" onclick="saveNews(${i})">☆ Save</button></div></article>`}).join(''):'<div class="status">No news found for this filter. Choose “All available” or another category.</div>';let range=newsDays?`last ${newsDays===1?'24':'48'} hours`:'all available dates';$('newsSub').textContent=`${list.length} headlines · ${range} · scroll sideways to browse.`}
+function renderNews(){
+  const q=$('searchInput').value.trim().toLowerCase();
+  const selected=String(category||'All').trim().toLowerCase();
+  const cutoff=newsDays?Date.now()-newsDays*86400000:0;
+
+  const list=news.filter(n=>{
+    const rawCategory=String(n.category||'').trim().toLowerCase();
+    const categoryMatch=selected==='all'||rawCategory===selected||
+      (selected==='india'&&rawCategory.startsWith('india '))||
+      (selected==='world'&&rawCategory.startsWith('world '));
+    const parsedDate=n.publishedAt?new Date(n.publishedAt).getTime():0;
+    const dateMatch=!cutoff||!parsedDate||parsedDate>=cutoff;
+    const searchText=`${n.title||''} ${n.summary||''} ${n.source||''}`.toLowerCase();
+    return categoryMatch&&dateMatch&&searchText.includes(q);
+  });
+
+  $('newsCount').textContent=list.length;
+  $('newsGrid').innerHTML=list.length?list.slice(0,60).map(n=>{
+    const i=news.indexOf(n);
+    return `<article class="card news"><div class="meta"><span class="cat">${esc(n.category||'News')}</span><span>${esc(n.publishedAt?new Date(n.publishedAt).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'Recent')}</span></div><h3>${esc(n.title||'News update')}</h3><p>${esc((n.summary||'Summary unavailable').slice(0,180))}</p><div class="meta"><span>${esc(n.source||'News source')}</span></div><div class="actions" style="margin-top:auto"><button class="filter" onclick="openStudy(${i})">✨ Understand</button><button class="filter" onclick="readNews(${i})">Read on ANJI</button><button class="filter" onclick="saveNews(${i})">☆ Save</button></div></article>`;
+  }).join(''):'<div class="status">No news found for this filter. Choose “All available” or another category.</div>';
+
+  const range=newsDays?`last ${newsDays===1?'24':'48'} hours`:'all available dates';
+  $('newsSub').textContent=`${list.length} headlines · ${range} · scroll sideways to browse.`;
+}
 async function loadNews(){ $('newsGrid').innerHTML='<div class="status">Loading latest news…</div>';try{let r=await fetch(API+'/api/news');let d=await r.json();if(!r.ok||!d.success)throw Error(d.error||'News unavailable');news=Array.isArray(d.news)?d.news:[];renderNews();$('newsSub').textContent=`${news.length} headlines from ANJI news feed.`}catch(e){$('newsGrid').innerHTML=`<div class="status">News unavailable: ${esc(e.message)}<br><button class="btn" onclick="loadNews()">Try again</button></div>`}}
 function readNews(i){let n=news[i];openModal('READ ON ANJI',`<h2>${esc(n.title)}</h2><p class="small">${esc(n.category)} · ${esc(n.source)}</p><div class="result">${esc(n.summary||'No RSS summary available.')}</div><p class="small">This is the RSS feed summary, not necessarily the full publisher article.</p><div class="actions"><button class="primary" onclick="openStudy(${i})">Understand with AI</button>${n.link?`<a class="btn" href="${esc(n.link)}" target="_blank" rel="noopener">Original source ↗</a>`:''}</div>`)}
 function saveNews(i){let n=news[i],a=readStore('anji_saved_news',[]);if(!a.some(x=>x.link===n.link)){a.push({title:n.title,link:n.link,category:n.category,date:new Date().toISOString()});writeStore('anji_saved_news',a)}alert('Saved on this browser for revision.')}
