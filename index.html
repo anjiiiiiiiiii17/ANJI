@@ -88,8 +88,8 @@
 <main class="wrap wrapmain">
 <div class="welcome"><div><div class="eyebrow">LEARN • PRACTISE • GROW</div><h1>Welcome to ANJI</h1><div class="muted">Your daily space for competitive exam preparation.</div></div><div class="muted" id="today"></div></div>
 <section class="hero"><div class="heroMain"><span class="small">✦ YOUR DAILY LEARNING HUB</span><h2>Stay informed. Build knowledge. Get exam-ready.</h2><p>Current affairs, AI explanations, practice tests and revision tools — in one place.</p><a class="primary" href="#news" style="display:inline-block;text-decoration:none">Explore today's news →</a></div><div class="heroSide"><div class="orb">🎓</div><h3>Small steps. Strong results.</h3><p class="muted">Learn a little every day with clear explanations and focused practice.</p><div class="stats"><div><b id="newsCount">—</b><small>News loaded</small></div><div><b>9</b><small>News categories</small></div><div><b>24/7</b><small>Learn</small></div></div></section>
-<section class="panel" id="practice" style="margin:22px 0"><div class="sectionHead" style="margin-top:0"><div><div class="eyebrow">DAILY CHALLENGE</div><h2>Today’s 20-question quiz</h2><p class="sub">Start with easy questions, then gradually move to medium and hard.</p></div><span class="small">20 questions · Easy → Medium → Hard</span></div><p class="sub" id="quizProgress">Preparing today's practice set…</p><p class="small">Daily AI-generated practice · Not verified previous-year questions.</p><div id="quizQuestion" class="quizQ"></div><div id="quizOptions"></div><div id="quizFeedback" class="feedback"></div><div class="actions"><button class="primary" id="nextQuestion" disabled>Next question →</button><button class="btn" id="restartQuiz">↻ Restart</button></div><p class="small" id="quizScore"></p></section>
 <section id="news"><div class="sectionHead"><div><h2>Current Affairs</h2><p id="newsSub">Latest important headlines — last 48 hours.</p></div><button class="btn" id="refreshBtn">↻ Refresh</button></div><div class="tools"><input id="searchInput" placeholder="Search India, world news, topic or source..."><select id="newsCategory" aria-label="Choose news category"><option value="All">All news</option><option value="India">India</option><option value="Telangana">Telangana</option><option value="World">World</option><option value="International Politics">Global Politics</option><option value="World Economy">World Economy</option><option value="Science & Technology">Science &amp; Tech</option><option value="Space">Space</option><option value="Sports">Sports</option><option value="Government & Schemes">Govt &amp; Schemes</option></select><select id="newsDays" aria-label="Choose news date range"><option value="1">Last 24 hours</option><option value="2" selected>Last 48 hours</option><option value="0">All available dates</option></select><select id="newsState" aria-label="Filter news by Indian state"><option value="All States">All States</option><option value="Andhra Pradesh">Andhra Pradesh</option><option value="Arunachal Pradesh">Arunachal Pradesh</option><option value="Assam">Assam</option><option value="Bihar">Bihar</option><option value="Chhattisgarh">Chhattisgarh</option><option value="Goa">Goa</option><option value="Gujarat">Gujarat</option><option value="Haryana">Haryana</option><option value="Himachal Pradesh">Himachal Pradesh</option><option value="Jharkhand">Jharkhand</option><option value="Karnataka">Karnataka</option><option value="Kerala">Kerala</option><option value="Madhya Pradesh">Madhya Pradesh</option><option value="Maharashtra">Maharashtra</option><option value="Manipur">Manipur</option><option value="Meghalaya">Meghalaya</option><option value="Mizoram">Mizoram</option><option value="Nagaland">Nagaland</option><option value="Odisha">Odisha</option><option value="Punjab">Punjab</option><option value="Rajasthan">Rajasthan</option><option value="Sikkim">Sikkim</option><option value="Tamil Nadu">Tamil Nadu</option><option value="Telangana">Telangana</option><option value="Tripura">Tripura</option><option value="Uttar Pradesh">Uttar Pradesh</option><option value="Uttarakhand">Uttarakhand</option><option value="West Bengal">West Bengal</option></select><select id="newsLanguage" aria-label="Choose response language"><option value="English">English</option><option value="Hindi">Hindi</option><option value="Telugu (English letters)">Telugu – English letters</option><option value="Telugu">Telugu script</option><option value="Tamil">Tamil</option><option value="Kannada">Kannada</option><option value="Malayalam">Malayalam</option><option value="Marathi">Marathi</option><option value="Bengali">Bengali</option><option value="Gujarati">Gujarati</option><option value="Punjabi">Punjabi</option><option value="Urdu">Urdu</option></select></div><div class="newsToolbar"><div class="small">Choose a category and date range. Use “All news” to browse India and world headlines together.</div><div class="newsNav"><button class="btn" id="newsPrev" aria-label="Scroll news left">←</button><button class="btn" id="newsNext" aria-label="Scroll news right">→</button></div></div><div class="newsRail" id="newsGrid"><div class="status">Connecting to ANJI News…</div></div></section>
+<section class="panel" id="practice" style="margin:22px 0"><div class="sectionHead" style="margin-top:0"><div><div class="eyebrow">DAILY CHALLENGE</div><h2>Today’s 20-question quiz</h2><p class="sub">Start with easy questions, then gradually move to medium and hard.</p></div><span class="small">20 questions · Easy → Medium → Hard</span></div><p class="sub" id="quizProgress">Preparing today's practice set…</p><p class="small">Daily AI-generated practice · Not verified previous-year questions.</p><div id="quizQuestion" class="quizQ"></div><div id="quizOptions"></div><div id="quizFeedback" class="feedback"></div><div class="actions"><button class="primary" id="nextQuestion" disabled>Next question →</button><button class="btn" id="restartQuiz">↻ Restart</button></div><p class="small" id="quizScore"></p></section>
 <section id="learn"><div class="sectionHead"><div><h2>ANJI Learning Centre</h2><p>Ask, practise, revise and track your learning.</p></div></div>
 <div class="featureGrid">
 <article class="panel feature"><div class="eyebrow">ASK ANJI</div><h3>Ask ANJI anything</h3><p class="sub">Ask doubts, understand topics, prepare for exams and revise in your selected language.</p><button class="primary" type="button" onclick="openTeacher()">Open Ask ANJI ↗</button><div class="small" style="margin-top:12px">Choose your language before asking.</div></article>
@@ -156,6 +156,7 @@ $('themeBtn').onclick=()=>document.body.classList.toggle('light');
 $('newsCategory').onchange=()=>{category=$('newsCategory').value;renderNews()};
 $('newsState').onchange=renderNews;
 $('newsDays').onchange=()=>{newsDays=Number($('newsDays').value);renderNews()};
+$('newsLanguage').onchange=()=>{renderNews();loadDailyQuiz()};
 $('searchInput').oninput=renderNews;$('refreshBtn').onclick=loadNews;
 $('newsPrev').onclick=()=> $('newsGrid').scrollBy({left:-$('newsGrid').clientWidth*.85,behavior:'smooth'});
 $('newsNext').onclick=()=> $('newsGrid').scrollBy({left:$('newsGrid').clientWidth*.85,behavior:'smooth'});
@@ -170,31 +171,92 @@ function renderNews(){
   let matchesState=selectedState==='All States'||stateText.toLowerCase()===selectedState.toLowerCase()||cat.toLowerCase()===selectedState.toLowerCase()||`${n.title||''} ${n.summary||''} ${n.description||''}`.toLowerCase().includes(selectedState.toLowerCase());
   return matchesState&&(category==='All'||cat===category)&&(!cutoff||!dt||dt>=cutoff)&&`${n.title||''} ${n.summary||''} ${n.description||''} ${n.source||''} ${cat} ${stateText}`.toLowerCase().includes(q);
  });
+ const language=$('newsLanguage').value;
  $('newsCount').textContent=list.length;
  $('newsGrid').innerHTML=list.length?list.slice(0,100).map(n=>{
   let i=news.indexOf(n);
-  return `<article class="card news"><div class="meta"><span class="cat">${esc(n.category||'News')}</span><span>${esc(n.publishedAt?new Date(n.publishedAt).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'Recent')}</span></div><h3>${esc(n.title||'News update')}</h3><p>${esc((n.summary||n.description||'Summary unavailable').slice(0,220))}</p><div class="meta"><span>${esc(n.source||'News source')}</span></div><div class="actions" style="margin-top:auto"><button class="filter" onclick="openStudy(${i})">✨ Understand</button><button class="filter" onclick="readNews(${i})">Read on ANJI</button><button class="filter" onclick="translateNews(${i})">Translate</button><button class="filter" onclick="saveNews(${i})">☆ Save</button></div></article>`;
+  let translated=language==='English'?null:newsTranslationCache[language]?.[i];
+  let title=language==='English'?(n.title||'News update'):(translated?.title||'Translating headline…');
+  let summary=language==='English'?(n.summary||n.description||'Summary unavailable'):(translated?.summary||'Translating news summary…');
+  let categoryLabel=language==='English'?(n.category||'News'):(translated?.category||'…');
+  return `<article class="card news"><div class="meta"><span class="cat">${esc(categoryLabel)}</span><span>${esc(n.publishedAt?new Date(n.publishedAt).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'Recent')}</span></div><h3>${esc(title)}</h3><p>${esc(summary.slice(0,220))}</p><div class="meta"><span>${esc(n.source||'News source')}</span></div><div class="actions" style="margin-top:auto"><button class="filter" onclick="openStudy(${i})">✨ Understand</button><button class="filter" onclick="readNews(${i})">Read on ANJI</button><button class="filter" onclick="saveNews(${i})">☆ Save</button></div></article>`;
  }).join(''):'<div class="status">No news found for this filter. Choose “All news” or “All available dates”, or try another search.</div>';
  let range=newsDays?`last ${newsDays===1?'24':'48'} hours`:'all available dates';
- $('newsSub').textContent=`${list.length} headlines · ${range} · ${$('newsState').value} · All India states filter`;
+ $('newsSub').textContent=`${list.length} headlines · ${range} · ${$('newsState').value}`;
+ if(language!=='English'&&list.length)ensureNewsTranslations(list,language);
 }
-async function loadNews(){ $('newsGrid').innerHTML='<div class="status">Loading latest news…</div>';try{let r=await fetch(API+'/api/news');let d=await r.json();if(!r.ok||!d.success)throw Error(d.error||'News unavailable');news=Array.isArray(d.news)?d.news:[];renderNews();$('newsSub').textContent=`${news.length} headlines from ANJI news feed.`}catch(e){$('newsGrid').innerHTML=`<div class="status">News unavailable: ${esc(e.message)}<br><button class="btn" onclick="loadNews()">Try again</button></div>`}}
+async function loadNews(){
+ $('newsGrid').innerHTML='<div class="status">Loading latest news…</div>';
+ try{
+  let r=await fetch(API+'/api/news');let d=await r.json();
+  if(!r.ok||!d.success)throw Error(d.error||'News unavailable');
+  news=Array.isArray(d.news)?d.news:[];
+  renderNews();
+  $('newsSub').textContent=`${news.length} headlines from ANJI news feed.`;
+ }catch(e){
+  $('newsGrid').innerHTML=`<div class="status">News unavailable: ${esc(e.message)}<br><button class="btn" onclick="loadNews()">Try again</button></div>`;
+ }
+}
+let newsTranslationCache={};
+let translationJobs={};
+try{newsTranslationCache=JSON.parse(localStorage.getItem('anji_news_translations_v1')||'{}')||{}}catch(e){}
+function extractTranslationArray(answer){
+ let raw=String(answer||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
+ let first=raw.indexOf('['),last=raw.lastIndexOf(']');
+ if(first<0||last<first)throw Error('Translation response was not valid JSON.');
+ return JSON.parse(raw.slice(first,last+1));
+}
+async function ensureNewsTranslations(list,language){
+ if(language==='English'||translationJobs[language])return;
+ const indexes=list.slice(0,100).map(n=>news.indexOf(n)).filter(i=>i>=0);
+ const missing=indexes.filter(i=>!newsTranslationCache[language]?.[i]);
+ if(!missing.length)return;
+ translationJobs[language]=(async()=>{
+  for(let offset=0;offset<missing.length;offset+=8){
+   const batch=missing.slice(offset,offset+8);
+   const items=batch.map(i=>({id:String(i),title:news[i].title||'',summary:news[i].summary||news[i].description||'',category:news[i].category||'News'}));
+   try{
+    const result=await post('/api/teacher',{question:
+     `Translate every news item below into ${language}. Preserve the exact meaning, names, dates, places and facts. Do not omit an item and do not add facts. Return ONLY a valid JSON array. Each array item must have exactly these keys: id, title, summary, category. Keep each id exactly as supplied. Do not include markdown fences or any text outside the JSON array.\n\n${JSON.stringify(items)}`
+    });
+    const translated=extractTranslationArray(result.answer);
+    if(!Array.isArray(translated))throw Error('Translation response was not an array.');
+    newsTranslationCache[language]=newsTranslationCache[language]||{};
+    for(const item of translated){
+     const idx=Number(item.id);
+     if(batch.includes(idx)&&item.title&&item.summary!==undefined){
+      newsTranslationCache[language][idx]={title:String(item.title),summary:String(item.summary),category:String(item.category||news[idx].category||'News')};
+     }
+    }
+    try{localStorage.setItem('anji_news_translations_v1',JSON.stringify(newsTranslationCache))}catch(e){}
+    renderNews();
+   }catch(error){
+    console.warn('ANJI news translation failed:',error);
+    $('newsSub').textContent=`${$('newsCount').textContent} headlines · Translation temporarily unavailable. Please try changing the language again.`;
+    break;
+   }
+  }
+ })().finally(()=>{delete translationJobs[language]});
+}
 let translatedNews={};
 function readNews(i){
  let n=news[i];if(!n)return;
- let summary=translatedNews[i]||n.summary||n.description||'No RSS summary available.';
- openModal('READ ON ANJI',`<h2>${esc(n.title||'News update')}</h2><p class="small">${esc(n.category||'News')} · ${esc(n.source||'News source')}</p><div class="result">${esc(summary)}</div><p class="small">This is the summary supplied by the news feed or ANJI translation, not necessarily the publisher’s complete article.</p><div class="actions"><button class="primary" onclick="openStudy(${i})">Understand with AI</button><button class="btn" onclick="translateNews(${i})">Translate summary</button></div>`);
+ const language=$('newsLanguage').value;
+ const translated=language==='English'?null:newsTranslationCache[language]?.[i];
+ let title=translated?.title||n.title||'News update';
+ let summary=translated?.summary||n.summary||n.description||'No RSS summary available.';
+ let categoryLabel=translated?.category||n.category||'News';
+ openModal('READ ON ANJI',`<h2>${esc(title)}</h2><p class="small">${esc(categoryLabel)} · ${esc(n.source||'News source')}</p><div class="result">${esc(summary)}</div><p class="small">This is the summary supplied by the news feed or ANJI translation, not necessarily the publisher’s complete article.</p><div class="actions"><button class="primary" onclick="openStudy(${i})">Understand with AI</button></div>`);
 }
 async function translateNews(i){
  let n=news[i];if(!n)return;
  let language=$('newsLanguage').value;
- openModal('ANJI NEWS TRANSLATION',`<h2>${esc(n.title||'News update')}</h2><div class="result">ANJI is translating this news summary into ${esc(language)}…</div>`);
- try{
-  let sourceText=`Title: ${n.title||''}\nSummary: ${n.summary||n.description||''}`;
-  let d=await post('/api/teacher',{question:`Translate the following news title and summary into ${language}. Keep names, dates and facts accurate. Do not add facts. Return the translated title and summary with clear labels.\n\n${sourceText}`});
-  translatedNews[i]=d.answer||'Translation was empty.';
-  openModal('ANJI NEWS TRANSLATION',`<h2>${esc(n.title||'News update')}</h2><div class="result">${esc(translatedNews[i])}</div><div class="actions"><button class="primary" onclick="openStudy(${i})">Understand with AI</button><button class="btn" onclick="readNews(${i})">Back to news summary</button></div>`);
- }catch(e){openModal('TRANSLATION ERROR',`<p>${esc(e.message)}</p><button class="primary" onclick="translateNews(${i})">Try again</button>`)}
+ if(language==='English'){readNews(i);return}
+ if(!newsTranslationCache[language]?.[i]){
+  openModal('ANJI NEWS TRANSLATION',`<h2>${esc(n.title||'News update')}</h2><div class="result">Translating this news into ${esc(language)}…</div>`);
+  await ensureNewsTranslations([n],language);
+ }
+ readNews(i);
 }
 function saveNews(i){let n=news[i],a=readStore('anji_saved_news',[]);if(!a.some(x=>x.link===n.link)){a.push({title:n.title,link:n.link,category:n.category,date:new Date().toISOString()});writeStore('anji_saved_news',a)}alert('Saved on this browser for revision.')}
 const readStore=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},writeStore=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -316,7 +378,8 @@ let questions=[
 // The built-in questions remain available if the AI service is temporarily unavailable.
 async function loadDailyQuiz(){
  const todayKey=new Date().toISOString().slice(0,10);
- const cacheKey='anji_daily_quiz_20_'+todayKey;
+ const quizLanguage=$('newsLanguage').value;
+ const cacheKey='anji_daily_quiz_20_'+todayKey+'_'+quizLanguage;
  try{
    const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');
    if(Array.isArray(cached)&&cached.length===20){
@@ -327,7 +390,7 @@ async function loadDailyQuiz(){
  }catch(e){}
  $('quizProgress').textContent='Preparing today\'s 20-question challenge — easy questions first…';
  try{
-   const response=await fetch(API+'/api/daily-quiz',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({count:20,questionCount:20,difficultyOrder:['easy','medium','hard'],language:$('newsLanguage').value})});
+   const response=await fetch(API+'/api/daily-quiz',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({count:20,questionCount:20,difficultyOrder:['easy','medium','hard'],language:quizLanguage})});
    const data=await response.json();
    if(!response.ok||!data.success||!Array.isArray(data.questions)||data.questions.length<20)throw Error(data.error||'Daily quiz unavailable');
    const ordered=[...data.questions].sort((a,b)=>({easy:0,medium:1,hard:2}[String(a.difficulty||'medium').toLowerCase()]??1)-({easy:0,medium:1,hard:2}[String(b.difficulty||'medium').toLowerCase()]??1)).slice(0,20);
